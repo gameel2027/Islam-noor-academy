@@ -2,198 +2,646 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Islam Noor Academy: short lessons, quizzes and daily azkar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Islam Noor Academy: short lessons, quizzes, daily azkar, prayer times and qibla.">
 <title>Islam Noor Academy</title>
+<script>
+// Apply the saved theme before the page paints. Without a saved choice, follow the device.
+(function () {
+  var t;
+  try { t = JSON.parse(localStorage.getItem("islam-noor-academy")).theme; } catch (e) {}
+  document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;600&family=Readex+Pro:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#f3f6f8;--panel:#fff;--ink:#14283a;--soft:#506577;--line:#d3dde4;--accent:#17608a;--on:#fff;--tint:#e2eef5;--good:#1d6b45;--bad:#a5342c}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1a25;--panel:#152533;--ink:#e6eef4;--soft:#a0b3c2;--line:#2a3f50;--accent:#7cc0e6;--on:#0b1823;--tint:#1c3447;--good:#7fd0a5;--bad:#f2a199}}
+/* Palette drawn from Iznik tilework: white ground, cobalt, turquoise, bole red. */
+:root{color-scheme:light;--bg:#f6f8fb;--panel:#fff;--ink:#16213d;--soft:#56617c;--line:#d9dfeb;--accent:#2444a5;--on:#fff;--tint:#e8edfa;--good:#0a6f78;--good-tint:#e0f2f2;--bad:#ab3a26;--bad-tint:#fbeae6;--hero:#1e3a93}
+[data-theme=dark]{color-scheme:dark;--bg:#0e1424;--panel:#161e33;--ink:#e9edf8;--soft:#a5afc8;--line:#2b3654;--accent:#a3b8ff;--on:#101a3a;--tint:#212c4b;--good:#6fd0d3;--good-tint:#143439;--bad:#f3a08f;--bad-tint:#3d211f;--hero:#1c337d}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:56rem;margin:auto;padding-inline:1.25rem}
-header{background:var(--panel);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:center;justify-content:space-between;padding-block:.75rem}
-.brand{font-weight:700;color:var(--ink);text-decoration:none;font-size:1.15rem}
-nav{display:flex;gap:.25rem;margin-inline:-.7rem}
-nav a{padding:.5rem .7rem;border-radius:6px;color:var(--soft);text-decoration:none}
-nav a[aria-current]{background:var(--tint);color:var(--ink);font-weight:600}
-main{padding-block:2rem 4rem;outline:none}
-h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2;margin:0 0 .5rem;text-wrap:balance}
-h2{font-size:1.25rem;margin:2.2rem 0 .5rem}
-h3{font-size:1.05rem;margin:0}
-p{margin:.4rem 0;max-width:65ch}
-a{color:var(--accent)}
-.soft{color:var(--soft)}small,.small{font-size:.9rem}
-.rows{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.rows li+li{border-top:1px solid var(--line)}
-.rows a{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:1rem 1.15rem;color:inherit;text-decoration:none}
-.rows a:hover{background:var(--tint)}
-.rows b{display:block}
-.state{flex:none;font-size:.9rem;color:var(--soft);font-variant-numeric:tabular-nums}
-.done{color:var(--good);font-weight:600}
-.ar{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:1.6rem;line-height:2.15;max-width:none;margin:0}
-.quote{margin:1.5rem 0;padding:1.25rem;background:var(--tint);border-radius:10px}
-.quote p:last-child{margin-bottom:0}
-main li{margin:.3rem 0}.rows li{margin:0}
-button,.btn{display:inline-block;font:inherit;font-weight:600;min-height:44px;padding:.55rem 1.1rem;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on);cursor:pointer;text-decoration:none}
-.alt{background:transparent;color:var(--accent)}
-.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 1rem/1.65 "Readex Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:70rem;margin-inline:auto;padding-inline:clamp(1rem,4vw,2rem)}
+h1,h2,h3{line-height:1.3;margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(1.6rem,4.5vw,2.25rem)}h2{font-size:1.25rem}h3{font-size:1.05rem}
+p{margin:0}a{color:var(--accent)}
+.soft{color:var(--soft)}.small{font-size:.875rem}.num{font-variant-numeric:tabular-nums}
+svg.i{width:1.4rem;height:1.4rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-fieldset{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:1.25rem 0;padding:1rem 1.15rem;min-width:0}
-legend{font-weight:600;padding:0;float:left;width:100%;margin-bottom:.4rem}legend+*{clear:both}
-label{display:flex;gap:.7rem;align-items:center;padding:.5rem;border-radius:6px;cursor:pointer}
-label:hover{background:var(--tint)}
-input{accent-color:var(--accent);width:1.1rem;height:1.1rem;flex:none}
-.right{color:var(--good);font-weight:600}.wrong{color:var(--bad);font-weight:600}
-.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.25rem 0}
-.tabs a{padding:.5rem .9rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);background:var(--panel)}
-.tabs a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
-.zikr{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.15rem;margin:1rem 0}
-.zikr .ar{margin:.5rem 0}
-.count{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-top:1rem}
-.count button{min-width:8.5rem;font-variant-numeric:tabular-nums;touch-action:manipulation}
-.count button:disabled{background:transparent;color:var(--good);border-color:var(--good);cursor:default}
-footer{border-top:1px solid var(--line);padding-block:1.25rem;color:var(--soft);font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Header and navigation */
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:.6rem;min-height:4rem}
+.brand{display:flex;align-items:center;gap:.6rem;margin-right:auto;color:var(--ink);font-weight:600;line-height:1.2;text-decoration:none}
+.brand svg{width:2rem;flex:none;color:var(--accent)}
+.topnav{display:none;gap:.15rem}
+.topnav a{padding:.55rem .8rem;border-radius:8px;color:var(--soft);text-decoration:none;white-space:nowrap}
+.topnav a:hover{color:var(--ink)}
+.topnav a[aria-current]{background:var(--tint);color:var(--accent);font-weight:500}
+.pill{display:flex;align-items:center;gap:.4rem;min-height:2.5rem;padding:0 .8rem;border:1px solid var(--line);border-radius:99px;color:var(--ink);font-size:.85rem;text-decoration:none;white-space:nowrap}
+.pill svg.i{width:1.1rem;height:1.1rem;color:var(--good)}
+.icon-btn{display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:8px;background:none;color:var(--soft);cursor:pointer}
+.icon-btn:hover,.pill:hover{background:var(--tint)}
+.tabbar{position:fixed;inset:auto 0 0;z-index:5;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar a{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.5rem .15rem;color:var(--soft);font-size:.7rem;text-decoration:none;white-space:nowrap}
+.tabbar a[aria-current]{color:var(--accent);font-weight:600}
+main{padding-block:1.5rem 3rem;outline:none}
+footer{border-top:1px solid var(--line);padding-block:1.5rem calc(6rem + env(safe-area-inset-bottom));color:var(--soft);font-size:.875rem}
+
+/* Shared parts */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem}
+.head{display:grid;gap:.4rem;margin-bottom:1.5rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.9rem;padding:.6rem 1.25rem;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:var(--on);font:inherit;font-weight:500;text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.alt{background:transparent;border-color:var(--line);color:var(--accent)}
+.btn.alt:hover{background:var(--tint);filter:none}
+.btn.is-done{background:var(--good-tint);border-color:var(--good);color:var(--good)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.between{justify-content:space-between}
+.bar{height:.5rem;border-radius:9px;background:var(--tint);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--good);transition:width .3s}
+.ok{color:var(--good);font-weight:500}.no{color:var(--bad);font-weight:500}
+.ar{font-family:"Amiri","Amiri Quran","Scheherazade New","Noto Naskh Arabic","Geeza Pro",serif;font-size:clamp(1.55rem,4.5vw,1.9rem);line-height:2.15}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.chips>*{display:inline-flex;align-items:center;gap:.45rem;min-height:2.75rem;padding:.4rem 1rem;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font:inherit;font-size:.92rem;text-decoration:none;cursor:pointer}
+.chips>*:hover{border-color:var(--accent)}
+.chips [aria-pressed=true],.chips [aria-current]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.star{width:2.75rem;height:2.75rem;flex:none;fill:var(--tint);color:var(--accent)}
+.star text{fill:currentColor;font-size:13px;font-weight:600;text-anchor:middle}
+.star.on{fill:var(--good);color:var(--panel)}
+.list{list-style:none;margin:.75rem 0 0;padding:0}
+.list li+li{border-top:1px solid var(--line)}
+.list a{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.25rem;padding:.6rem 0;color:inherit;text-decoration:none}
+.list a:hover b{color:var(--accent)}
+.list b{font-weight:500}
+
+/* Home */
+.hero{position:relative;overflow:hidden;background:var(--hero);color:#fff;border-radius:18px;padding:clamp(1.4rem,4vw,2.25rem)}
+.hero>*{position:relative}
+.hero .lattice{position:absolute;inset:0 0 0 auto;width:55%;height:100%;opacity:.3;mask-image:linear-gradient(to right,transparent,#000)}
+.hero .meta{font-size:.875rem;color:#d3ddff}
+.hero h1{margin:.35rem 0 1.25rem;max-width:22ch}
+.hero .progress{max-width:30rem;display:grid;gap:.5rem}
+.hero .bar{background:#ffffff33}.hero .bar i{background:#8fe0e0}
+.dash{display:grid;gap:1.25rem;margin-top:1.25rem}
+.dash .card{display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.dash .btn{align-self:flex-start;margin-top:auto}
+.lead{display:flex;gap:1rem;align-items:flex-start}
+/* Readex Pro has no fixed-width digits, so timers and counters use Figtree */
+.clock,.tap b,.times td{font-family:"Figtree",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.clock{font-size:clamp(2.2rem,8vw,2.9rem);font-weight:600;line-height:1.15}
+
+/* Lessons */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18.5rem),1fr));gap:1.1rem;list-style:none;margin:0;padding:0}
+.grid a{display:flex;flex-direction:column;gap:.7rem;height:100%;color:inherit;text-decoration:none;transition:border-color .15s}
+.grid a:hover{border-color:var(--accent)}
+.grid .foot{display:flex;justify-content:space-between;gap:1rem;margin-top:auto;padding-top:.5rem}
+.reader{max-width:46rem;margin-inline:auto}
+.back{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;margin-bottom:.75rem;text-decoration:none;font-weight:500}
+.quote{background:var(--tint);border-radius:14px;padding:clamp(1.2rem,4vw,2rem);margin-bottom:1.75rem;display:grid;gap:.8rem}
+.video{margin-bottom:1.75rem}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;margin-bottom:.5rem}
+.notes{font-size:1.05rem;line-height:1.75}
+.notes h2{margin:2rem 0 .6rem}.notes section:first-child h2{margin-top:0}
+.notes ol,.notes ul{margin:0;padding-left:1.4rem}.notes li{margin:.5rem 0;padding-left:.3rem}
+.notes li::marker{color:var(--good);font-weight:600}
+.reader .actions{margin:2.25rem 0;padding-block:1.5rem;border-block:1px solid var(--line)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.pager a{color:inherit;text-decoration:none;padding:1rem}.pager a:hover{border-color:var(--accent)}
+.pager b{display:block;font-weight:500}.pager .next{grid-column:2;text-align:right}
+
+/* Quiz */
+.runner{max-width:40rem;margin-inline:auto}
+.runner .bar{margin:.6rem 0 1.5rem}
+.runner fieldset{border:0;margin:0;padding:0;min-width:0}
+.runner legend{padding:0;margin-bottom:1.25rem;font-size:1.35rem;font-weight:600;line-height:1.4}
+.opt{display:flex;align-items:center;gap:.8rem;min-height:3.4rem;padding:.7rem 1rem;margin-bottom:.7rem;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt:has(:checked){border-color:var(--accent);background:var(--tint)}
+.opt input{width:1.15rem;height:1.15rem;margin:0;flex:none;accent-color:var(--accent)}
+.opt span:last-child:not(:nth-child(2)){margin-left:auto}
+.opt.good{border-color:var(--good);background:var(--good-tint)}.opt.bad{border-color:var(--bad);background:var(--bad-tint)}
+.locked .opt{cursor:default}
+.why{padding:1rem;border-radius:10px;margin:1rem 0;background:var(--good-tint)}.why.miss{background:var(--bad-tint)}
+.review{list-style:none;padding:0;margin:1.5rem 0;display:grid;gap:1rem}
+.review li{display:grid;gap:.35rem}
+
+/* Azkar */
+.zikrs{display:grid;gap:1.1rem;margin-top:1.5rem}
+.zikr{display:grid;gap:1.4rem}
+.zikr .text{display:grid;gap:.7rem;align-content:start;min-width:0}
+.tap-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem}
+.tap{position:relative;width:9rem;height:9rem;border:0;border-radius:50%;background:var(--tint);color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tap:active{transform:scale(.97)}
+.tap svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke-width:6}
+.tap .track{stroke:var(--line)}.tap .fill{stroke:var(--good);transition:stroke-dashoffset .2s}
+.tap b{display:block;font-size:2.4rem;line-height:1.1;font-weight:600}
+.tap.full{background:var(--good-tint);color:var(--good)}
+.link{min-height:2.75rem;padding:0 .8rem;border:0;background:none;color:var(--accent);font:inherit;font-size:.875rem;cursor:pointer}
+.link:disabled{visibility:hidden}
+
+/* Prayer and qibla */
+.two{display:grid;gap:1.25rem;align-items:start}
+.times{width:100%;border-collapse:collapse;margin-top:1rem}
+.times th,.times td{padding:.8rem .75rem;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.times td{text-align:right}
+.times .now{background:var(--tint);color:var(--accent)}.times .now>*{font-weight:600}
+.fields{display:grid;gap:1rem;margin-top:1.25rem}
+.fields label{display:grid;gap:.3rem;font-size:.875rem;color:var(--soft)}
+select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit}
+.compass{display:block;width:min(100%,18rem);margin:1.25rem auto}
+.compass .dial{transform-origin:100px 100px}
+.compass text{fill:var(--soft);font-size:12px;text-anchor:middle}
+
+@media(min-width:42rem){.zikr{grid-template-columns:1fr 11rem}.pill .long{display:inline}}
+@media(max-width:41.99rem){.pill .long{display:none}.pill{padding:0 .65rem}.top .wrap{gap:.35rem}.brand{font-size:.92rem}}
+@media(min-width:52rem){.dash{grid-template-columns:3fr 2fr}.two{grid-template-columns:3fr 2fr}}
+@media(min-width:64rem){.topnav{display:flex}.tabbar{display:none}footer{padding-bottom:1.5rem}main{padding-block:2.25rem 4rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <a class="brand" href="#/">Islam Noor Academy</a>
-  <nav aria-label="Main"><a href="#/lessons">Lessons</a><a href="#/quizzes">Quizzes</a><a href="#/azkar">Azkar</a></nav>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home">
+    <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true"><path d="M7 7h26v26H7z"/><path d="M7 7h26v26H7z" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="7" fill="var(--panel)"/></svg>
+    <span>Islam Noor Academy</span></a>
+  <nav class="topnav" aria-label="Main"></nav>
+  <a class="pill num" href="#prayer" id="pill"></a>
+  <button class="icon-btn" id="theme" type="button"></button>
 </div></header>
 <main class="wrap" id="app" tabindex="-1"><noscript>Please turn on JavaScript to use this site.</noscript></main>
-<footer><div class="wrap">For questions about your own situation, ask a qualified scholar. Your progress is saved only in this browser.</div></footer>
+<footer><div class="wrap">For questions about your own situation, ask a qualified scholar. Your progress and location are saved only in this browser.</div></footer>
+<nav class="tabbar" aria-label="Main"></nav>
 
 <script src="data/lessons.js"></script>
 <script src="data/quizzes.js"></script>
 <script src="data/azkar.js"></script>
 <script>
 (function () {
-  const app = document.getElementById("app");
+  "use strict";
+  const L = window.LESSONS || [], Z = window.AZKAR || [];
+  const lessonOf = (id) => L.find((l) => l.id === id);
+  const Q = (window.QUIZZES || []).filter((q) => q.questions && q.questions.length);
+  const quizOf = (id) => Q.find((q) => q.lessonId === id);
+  const quizTitle = (q) => q.title || (lessonOf(q.lessonId) || {}).title || "Quiz";
+  const cat = (l) => l.category || "General";
+  const cats = [...new Set(L.map(cat))];
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const app = $("#app");
+
+  /* ---------- Saved state (same key and fields as the earlier version) ---------- */
   const KEY = "islam-noor-academy";
-  const now = new Date();
-  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join("-");
   const obj = (v) => (v && typeof v === "object" ? v : {});
-
-  let saved = {};
-  try { saved = obj(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
-  const state = { done: obj(saved.done), scores: obj(saved.scores), day: today,
-    counts: saved.day === today ? obj(saved.counts) : {} }; // counters restart each day
+  const dayKey = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"); };
+  let state = {};
+  try { state = obj(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+  state.done = obj(state.done); state.scores = obj(state.scores); state.counts = obj(state.counts);
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const newDay = () => { // azkar counters restart each day
+    if (state.day === dayKey()) return false;
+    state.day = dayKey(); state.counts = {}; save(); return true;
+  };
+  newDay();
 
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-  const lessonOf = (id) => LESSONS.find((l) => l.id === id);
-  const quizOf = (id) => QUIZZES.find((q) => q.lessonId === id);
-  const row = (href, title, sub, status, done) =>
-    `<li><a href="${href}"><span><b>${esc(title)}</b><span class="soft small">${esc(sub)}</span></span><span class="state ${done ? "done" : ""}">${esc(status)}</span></a></li>`;
-  const lessonRow = (l) => row("#/lessons/" + l.id, l.title, l.summary, state.done[l.id] ? "✓ Done" : l.minutes + " min", state.done[l.id]);
+  /* ---------- Small helpers ---------- */
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const enc = (id) => esc(encodeURIComponent(id));
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const bar = (a, b, label) => `<div class="bar" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="${b}" aria-valuenow="${a}"><i style="width:${pct(a, b)}%"></i></div>`;
+  const ICONS = {
+    home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    lessons: '<path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>',
+    quizzes: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l1.5 1.500L12 8M8 15l1.5 1.500L12 14M15 9.500h2M15 15.500h2"/>',
+    azkar: '<circle cx="12" cy="4.5" r="1.8"/><circle cx="17.5" cy="7" r="1.8"/><circle cx="19" cy="12.5" r="1.8"/><circle cx="15" cy="17" r="1.8"/><circle cx="9" cy="17" r="1.8"/><circle cx="5" cy="12.5" r="1.8"/><circle cx="6.5" cy="7" r="1.8"/><path d="M12 19v3"/>',
+    prayer: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.500l-2 5-5 2 2-5z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.400M17.6 17.600L19 19M19 5l-1.4 1.400M6.4 17.600L5 19"/>',
+    moon: '<path d="M20 14.500A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.500z"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>'
+  };
+  const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+  const star = (n, on) => `<svg class="star${on ? " on" : ""}" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 7h26v26H7z"/><path d="M7 7h26v26H7z" transform="rotate(45 20 20)"/><text x="20" y="24.5">${on ? "✓" : n}</text></svg>`;
+  const zikrDone = (z) => Math.min(state.counts[z.id] || 0, z.count || 1);
+  const groupDone = (g) => g.items.filter((z) => zikrDone(z) >= (z.count || 1)).length;
+
+  /* ---------- Prayer times and qibla, calculated on the device ---------- */
+  // name, latitude, longitude, time zone, usual method
+  const CITIES = [
+    ["Amman", 31.95, 35.93, "Asia/Amman", "mwl"], ["Berlin", 52.52, 13.405, "Europe/Berlin", "mwl"],
+    ["Cairo", 30.044, 31.236, "Africa/Cairo", "egypt"], ["Casablanca", 33.573, -7.59, "Africa/Casablanca", "mwl"],
+    ["Chicago", 41.878, -87.63, "America/Chicago", "isna"], ["Delhi", 28.614, 77.209, "Asia/Kolkata", "karachi"],
+    ["Dhaka", 23.81, 90.412, "Asia/Dhaka", "karachi"], ["Dubai", 25.205, 55.271, "Asia/Dubai", "mwl"],
+    ["Istanbul", 41.008, 28.978, "Europe/Istanbul", "mwl"], ["Jakarta", -6.2, 106.845, "Asia/Jakarta", "indonesia"],
+    ["Johannesburg", -26.204, 28.047, "Africa/Johannesburg", "mwl"], ["Karachi", 24.861, 67.001, "Asia/Karachi", "karachi"],
+    ["Khartoum", 15.5, 32.56, "Africa/Khartoum", "egypt"], ["Kuala Lumpur", 3.139, 101.687, "Asia/Kuala_Lumpur", "karachi"],
+    ["Lagos", 6.524, 3.379, "Africa/Lagos", "mwl"], ["London", 51.507, -0.128, "Europe/London", "mwl"],
+    ["Los Angeles", 34.052, -118.244, "America/Los_Angeles", "isna"], ["Madinah", 24.467, 39.611, "Asia/Riyadh", "makkah"],
+    ["Makkah", 21.4225, 39.8262, "Asia/Riyadh", "makkah"], ["New York", 40.713, -74.006, "America/New_York", "isna"],
+    ["Paris", 48.857, 2.352, "Europe/Paris", "mwl"], ["Riyadh", 24.714, 46.675, "Asia/Riyadh", "makkah"],
+    ["Sydney", -33.869, 151.209, "Australia/Sydney", "mwl"], ["Toronto", 43.653, -79.383, "America/Toronto", "isna"]
+  ].map(([name, lat, lng, tz, method]) => ({ name, lat, lng, tz, method }));
+  // Sun angles below the horizon for Fajr and Isha
+  const METHODS = {
+    mwl: ["Muslim World League", 18, 17], egypt: ["Egyptian General Authority", 19.5, 17.5],
+    makkah: ["Umm al-Qura, Makkah", 18.5, 0], karachi: ["University of Islamic Sciences, Karachi", 18, 18],
+    isna: ["ISNA, North America", 15, 15], indonesia: ["Indonesia and Singapore", 20, 18]
+  };
+  const PRAYERS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+  const deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const guessed = CITIES.find((c) => c.name === "Riyadh" && c.tz === deviceTz) ||
+    CITIES.find((c) => c.tz === (deviceTz === "Asia/Calcutta" ? "Asia/Kolkata" : deviceTz));
+
+  function place() {
+    const s = obj(state.place);
+    if (typeof s.lat === "number" && typeof s.lng === "number")
+      return { name: "My location", lat: s.lat, lng: s.lng, tz: deviceTz, method: (guessed || {}).method || "mwl", gps: true };
+    const c = CITIES.find((x) => x.name === s.city);
+    return c || (guessed ? { ...guessed, guess: true } : null);
+  }
+  const methodOf = (p) => (METHODS[state.method] ? state.method : p.method);
+
+  const rad = Math.PI / 180, sin = (d) => Math.sin(d * rad), cos = (d) => Math.cos(d * rad), tan = (d) => Math.tan(d * rad);
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  function isRamadan(ms) {
+    try { return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month: "numeric", timeZone: "UTC" }).format(ms).startsWith("9"); }
+    catch (e) { return false; }
+  }
+
+  // Returns UTC timestamps for a civil date given as UTC midnight, or null when the sun does not rise or set.
+  function dayTimes(p, base) {
+    const m = methodOf(p), [, fajrAngle, ishaAngle] = METHODS[m];
+    const sun = (h) => {
+      const D = (base + h * 36e5) / 864e5 - 10957.5, g = 357.529 + 0.98560028 * D, q = 280.459 + 0.98564736 * D;
+      const lon = q + 1.915 * sin(g) + 0.02 * sin(2 * g), e = 23.439 - 0.00000036 * D;
+      const ra = Math.atan2(cos(e) * sin(lon), cos(lon)) / rad;
+      return { dec: Math.asin(sin(e) * sin(lon)) / rad, eqt: (mod(q - ra + 180, 360) - 180) / 15 };
+    };
+    // dir: -1 before noon, 1 after noon, 0 noon. alt: sun altitude, or a function of declination.
+    const solve = (dir, alt) => {
+      let h = 12 - p.lng / 15 + dir * 6;
+      for (let k = 0; k < 4; k++) {
+        const s = sun(h), a = typeof alt === "function" ? alt(s.dec) : alt;
+        const H = dir ? Math.acos((sin(a) - sin(p.lat) * sin(s.dec)) / (cos(p.lat) * cos(s.dec))) / rad / 15 : 0;
+        h = 12 - s.eqt - p.lng / 15 + dir * H;
+      }
+      return h;
+    };
+    const rise = solve(-1, -0.833), set = solve(1, -0.833);
+    if (isNaN(rise) || isNaN(set)) return null;
+    const night = 24 - (set - rise);
+    // In far northern and southern summers twilight can last all night: cap Fajr and Isha by a share of the night.
+    const cap = (gap, angle) => (gap <= (angle / 60) * night ? gap : (angle / 60) * night);
+    const shadow = state.asr === "hanafi" ? 2 : 1;
+    const hours = {
+      Fajr: rise - cap(rise - solve(-1, -fajrAngle), fajrAngle), Sunrise: rise, Dhuhr: solve(0),
+      Asr: solve(1, (dec) => Math.atan(1 / (shadow + tan(Math.abs(p.lat - dec)))) / rad), Maghrib: set,
+      Isha: m === "makkah" ? set + (isRamadan(base) ? 2 : 1.5) : set + cap(solve(1, -ishaAngle) - set, ishaAngle)
+    };
+    const out = {};
+    for (const k of PRAYERS) out[k] = Math.round((base + hours[k] * 36e5) / 6e4) * 6e4;
+    return out;
+  }
+  function civilDay(p, now) { // today's date at the place, as UTC midnight
+    const v = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: p.tz, year: "numeric", month: "numeric", day: "numeric" })
+      .formatToParts(now).forEach((x) => { v[x.type] = +x.value; });
+    return Date.UTC(v.year, v.month - 1, v.day);
+  }
+  function findNext(now) {
+    const p = place();
+    if (!p) return null;
+    const today = civilDay(p, now);
+    for (const d of [-1, 0, 1]) { // yesterday matters when Isha falls after midnight
+      const t = dayTimes(p, today + d * 864e5);
+      if (t) for (const name of PRAYERS) if (name !== "Sunrise" && t[name] > now) return { name, at: t[name], p };
+    }
+    return null;
+  }
+  const timeAt = (ms, p) => new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit", timeZone: p.tz }).format(ms);
+  const left = (ms) => {
+    const s = Math.max(0, Math.ceil(ms / 1000)), two = (n) => String(n).padStart(2, "0");
+    return Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) + ":" + two(s % 60);
+  };
+  const dates = () => {
+    const tz = (place() || {}).tz, now = new Date();
+    let s = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(now);
+    try { s += " · " + new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric", timeZone: tz }).format(now); } catch (e) {}
+    return s;
+  };
+  const KAABA = { lat: 21.4225, lng: 39.8262 };
+  function qibla(p) {
+    const dl = KAABA.lng - p.lng;
+    const deg = mod(Math.atan2(sin(dl), cos(p.lat) * tan(KAABA.lat) - sin(p.lat) * cos(dl)) / rad, 360);
+    const h = sin((KAABA.lat - p.lat) / 2) ** 2 + cos(p.lat) * cos(KAABA.lat) * sin(dl / 2) ** 2;
+    return { deg, km: 12742 * Math.asin(Math.sqrt(h)) };
+  }
+
+  let next = findNext(Date.now());
+
+  /* ---------- Views ---------- */
+  let filter = "", listHash = "#lessons";
+  let run = null; // current quiz: { id, i, picks, pick, checked }
+
+  const missing = () => `<div class="head"><h1>Page not found</h1><p class="soft">This page may have moved.</p></div><a class="btn" href="#home">Go to home</a>`;
+  const where = (p) => esc(p.name) + (p.guess ? ", guessed from your time zone" : "");
+  function nextCard(full) {
+    if (!next) {
+      const p = place();
+      return `<h2>Next prayer</h2><p class="soft">${p ? "The sun does not rise or set normally at this location today. Please follow your local mosque." : "Choose your city to see prayer times and the qibla."}</p>
+        ${full ? "" : `<a class="btn" href="#prayer">Set location</a>`}`;
+    }
+    return `<h2>Next prayer: ${next.name}</h2><p class="clock num" data-countdown>${left(next.at - Date.now())}</p>
+      <p class="soft">At <span class="num">${timeAt(next.at, next.p)}</span> in ${where(next.p)}</p>
+      ${full ? "" : `<a class="btn alt" href="#prayer">All times and qibla</a>`}`;
+  }
 
   function home() {
-    const next = LESSONS.find((l) => !state.done[l.id]);
-    const n = LESSONS.filter((l) => state.done[l.id]).length;
-    return `<h1>Learn your deen, one short lesson at a time</h1>
-      <p class="soft">Lessons with sources from the Quran and hadith, a quiz for each one, and a counter for your daily azkar.</p>
-      <h2>${next ? (n ? "Continue learning" : "Start here") : "All lessons complete, alhamdulillah"}</h2>
-      <p class="soft small">${n} of ${LESSONS.length} lessons complete</p>
-      <ul class="rows">${next ? lessonRow(next) : row("#/quizzes", "Review with quizzes", "Test what you remember", "", false)}</ul>
-      <h2>Today's azkar</h2><ul class="rows">${AZKAR.map((g) => {
-        const d = g.items.filter((z) => (state.counts[z.id] || 0) >= z.count).length;
-        return row("#/azkar/" + g.id, g.title, g.note, d + " / " + g.items.length, d === g.items.length);
-      }).join("")}</ul>`;
+    const n = L.filter((l) => state.done[l.id]).length;
+    const from = Math.max(0, L.findIndex((l) => l.id === state.last));
+    const go = [...L.slice(from), ...L.slice(0, from)].find((l) => !state.done[l.id]);
+    const started = go && (n || state.last);
+    return `<section class="hero">
+        <svg class="lattice" aria-hidden="true"><defs><pattern id="khatam" width="80" height="80" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.5"><path d="M12 12h56v56H12z"/><path d="M12 12h56v56H12z" transform="rotate(45 40 40)"/><circle cx="40" cy="40" r="13"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#khatam)"/></svg>
+        <p class="meta">${esc(dates())}</p><h1>As-salamu alaykum. Learn a little every day.</h1>
+        <div class="progress"><div class="row between small"><span>Your progress</span><span class="num">${n} of ${L.length} lessons</span></div>${bar(n, L.length, "Lessons completed")}</div>
+      </section>
+      <div class="dash">
+        <section class="card">${go
+          ? `<h2>${started ? "Continue where you left off" : "Start with your first lesson"}</h2><div class="lead">${star(L.indexOf(go) + 1)}<div><h3>${esc(go.title)}</h3><p class="soft">${esc(go.summary)}</p></div></div>
+             <a class="btn" href="#lessons/${enc(go.id)}">${started ? "Continue lesson" : "Start lesson"}</a>`
+          : `<h2>All lessons complete, alhamdulillah</h2><p class="soft">Keep what you learned fresh with a quiz.</p><a class="btn" href="#quizzes">Review with quizzes</a>`}</section>
+        <section class="card">${nextCard()}</section>
+        <section class="card"><h2>Topics</h2><ul class="list">${cats.map((c) => {
+          const a = L.filter((l) => cat(l) === c);
+          return `<li><a href="#lessons?c=${enc(c)}"><b>${esc(c)}</b><span class="soft small num">${a.filter((l) => state.done[l.id]).length} of ${a.length} done</span></a></li>`;
+        }).join("")}</ul></section>
+        <section class="card"><h2>Today's azkar</h2><ul class="list">${Z.map((g) => {
+          const d = groupDone(g), all = d === g.items.length;
+          return `<li><a href="#azkar/${enc(g.id)}"><b>${esc(g.title)}</b><span class="small num ${all ? "ok" : "soft"}">${all ? "✓ Complete" : d + " of " + g.items.length}</span></a></li>`;
+        }).join("")}</ul></section>
+      </div>`;
   }
 
   function lessons() {
-    const cats = [...new Set(LESSONS.map((l) => l.category))];
-    return `<h1>Lessons</h1>` + cats.map((c) =>
-      `<h2>${esc(c)}</h2><ul class="rows">${LESSONS.filter((l) => l.category === c).map(lessonRow).join("")}</ul>`).join("");
+    const chip = (c, name, n) => `<button type="button" data-cat="${esc(c)}" aria-pressed="${filter === c}">${esc(name)} <span class="num">${n}</span></button>`;
+    return `<div class="head"><h1>Lessons</h1><p class="soft">Short readings with sources from the Quran and hadith.</p></div>
+      <div class="chips" role="group" aria-label="Filter by category">${chip("", "All", L.length)}${cats.map((c) => chip(c, c, L.filter((l) => cat(l) === c).length)).join("")}</div>
+      <ul class="grid">${L.map((l, i) => (filter && cat(l) !== filter ? "" : `<li><a class="card" href="#lessons/${enc(l.id)}">
+        ${star(i + 1, state.done[l.id])}<h2>${esc(l.title)}</h2><p class="soft">${esc(l.summary)}</p>
+        <span class="foot small"><span class="soft">${esc(cat(l))}</span>${state.done[l.id] ? `<span class="ok">Completed</span>` : l.minutes ? `<span class="soft num">${esc(l.minutes)} min</span>` : ""}</span></a></li>`)).join("")}</ul>`;
   }
 
-  function lesson(l) {
+  // Optional lesson field `video`: a YouTube link or 11-character video id.
+  function videoId(v) {
+    const m = typeof v === "string" && v.trim().match(/^(?:https?:\/\/(?:[\w-]+\.)?(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/))?([\w-]{11})(?:[?&#].*)?$/);
+    return m ? m[1] : null;
+  }
+
+  function reader(l) {
+    if (state.last !== l.id) { state.last = l.id; save(); }
+    const i = L.indexOf(l), prev = L[i - 1], nxt = L[i + 1], vid = videoId(l.video), done = state.done[l.id];
     const items = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
-    const body = l.sections.map((s) => `<h2>${esc(s.heading)}</h2>` +
-      (s.text ? `<p>${esc(s.text)}</p>` : "") + (s.list ? `<ul>${items(s.list)}</ul>` : "") + (s.steps ? `<ol>${items(s.steps)}</ol>` : "")).join("");
-    return `<p><a href="#/lessons">All lessons</a></p><h1>${esc(l.title)}</h1><p class="soft">${esc(l.summary)}</p>
-      ${l.quote ? `<div class="quote"><p class="ar" lang="ar" dir="rtl">${esc(l.quote.ar)}</p><p>${esc(l.quote.en)}</p><p class="soft small">${esc(l.quote.source)}</p></div>` : ""}
-      ${body}<div class="actions"><button data-done="${l.id}">${state.done[l.id] ? "Mark as not done" : "Mark as done"}</button>
-      ${quizOf(l.id) ? `<a class="btn alt" href="#/quizzes/${l.id}">Take the quiz</a>` : ""}</div>`;
+    return `<article class="reader"><a class="back" href="${esc(listHash)}">${icon("back")} All lessons</a>
+      <div class="head"><p class="soft small num">${esc(cat(l))} · Lesson ${i + 1} of ${L.length}${l.minutes ? " · " + esc(l.minutes) + " min" : ""}</p><h1>${esc(l.title)}</h1><p class="soft">${esc(l.summary)}</p></div>
+      ${vid ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${vid}" title="Video: ${esc(l.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><a class="small" href="https://www.youtube.com/watch?v=${vid}" target="_blank" rel="noopener">Watch on YouTube</a></div>` : ""}
+      ${l.quote ? `<div class="quote"><p class="ar" lang="ar" dir="rtl">${esc(l.quote.ar)}</p><p>${esc(l.quote.en)}</p>${l.quote.source ? `<p class="soft small">${esc(l.quote.source)}</p>` : ""}</div>` : ""}
+      <div class="notes">${(l.sections || []).map((s) => `<section><h2>${esc(s.heading)}</h2>${s.text ? `<p>${esc(s.text)}</p>` : ""}${s.list ? `<ul>${items(s.list)}</ul>` : ""}${s.steps ? `<ol>${items(s.steps)}</ol>` : ""}</section>`).join("")}</div>
+      <div class="actions row"><button class="btn${done ? " is-done" : ""}" type="button" data-done="${esc(l.id)}" aria-pressed="${!!done}">${done ? "✓ Completed" : "Mark complete"}</button>
+        ${quizOf(l.id) ? `<a class="btn alt" href="#quizzes/${enc(l.id)}">Take the quiz</a>` : ""}</div>
+      <nav class="pager" aria-label="Lessons">${prev ? `<a class="card" href="#lessons/${enc(prev.id)}"><span class="soft small">Previous</span><b>${esc(prev.title)}</b></a>` : ""}
+        ${nxt ? `<a class="card next" href="#lessons/${enc(nxt.id)}"><span class="soft small">Next</span><b>${esc(nxt.title)}</b></a>` : ""}</nav></article>`;
   }
 
   function quizzes() {
-    return `<h1>Quizzes</h1><p class="soft">Your best score is kept for each quiz.</p><ul class="rows">${QUIZZES.map((q) => {
-      const best = state.scores[q.lessonId], n = q.questions.length;
-      return row("#/quizzes/" + q.lessonId, lessonOf(q.lessonId).title, n + " questions", best == null ? "Not taken" : `Best ${best} / ${n}`, best === n);
-    }).join("")}</ul>`;
+    return `<div class="head"><h1>Quizzes</h1><p class="soft">A few questions on each lesson. Your best score is kept.</p></div>
+      <ul class="grid">${Q.map((q) => {
+        const n = q.questions.length, best = state.scores[q.lessonId];
+        return `<li><a class="card" href="#quizzes/${enc(q.lessonId)}"><h2>${esc(quizTitle(q))}</h2><p class="soft num">${n} question${n === 1 ? "" : "s"}</p>
+          <span class="foot small num">${best == null ? `<span class="soft">Not taken yet</span>` : `<span class="${best >= n ? "ok" : "soft"}">Best score: ${best} of ${n}</span>`}</span></a></li>`;
+      }).join("")}</ul>`;
   }
 
   function quiz(q) {
-    return `<p><a href="#/quizzes">All quizzes</a></p><h1>${esc(lessonOf(q.lessonId).title)}</h1>
-      <form data-quiz="${q.lessonId}">${q.questions.map((x, i) => `<fieldset><legend>${i + 1}. ${esc(x.q)}</legend>
-      ${x.options.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}" required>${esc(o)}</label>`).join("")}
-      <div class="feedback"></div></fieldset>`).join("")}
-      <div role="status" id="result"></div>
-      <div class="actions"><button>Check answers</button><a class="btn alt" href="#/lessons/${q.lessonId}">Read the lesson</a></div></form>`;
+    if (!run || run.id !== q.lessonId) run = { id: q.lessonId, i: 0, picks: [], pick: null, checked: false };
+    const n = q.questions.length, back = `<a class="back" href="#quizzes">${icon("back")} All quizzes</a>`;
+    if (run.i >= n) {
+      const score = q.questions.filter((x, i) => run.picks[i] === x.answer).length;
+      return `<div class="runner">${back}<div class="head"><p class="soft">${esc(quizTitle(q))}</p><h1>You scored <span class="num">${score} of ${n}</span></h1>
+        <p class="soft">${score === n ? "Every answer correct, masha'Allah." : "Look over the answers below, then try again."}</p></div>
+        <div class="row"><button class="btn" type="button" data-retry>Try again</button>${lessonOf(q.lessonId) ? `<a class="btn alt" href="#lessons/${enc(q.lessonId)}">Read the lesson</a>` : ""}</div>
+        <ol class="review">${q.questions.map((x, i) => {
+          const ok = run.picks[i] === x.answer;
+          return `<li class="card"><h2>${i + 1}. ${esc(x.q)}</h2><p class="${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} Your answer: ${esc(x.options[run.picks[i]])}</p>
+            ${ok ? "" : `<p class="ok">Correct answer: ${esc(x.options[x.answer])}</p>`}${x.why ? `<p class="soft">${esc(x.why)}</p>` : ""}</li>`;
+        }).join("")}</ol></div>`;
+    }
+    const x = q.questions[run.i], c = run.checked, right = run.pick === x.answer;
+    return `<div class="runner">${back}<h1 class="sr">${esc(quizTitle(q))}</h1>
+      <div class="row between small"><span class="soft">${esc(quizTitle(q))}</span><span class="num">Question ${run.i + 1} of ${n}</span></div>${bar(run.i + (c ? 1 : 0), n, "Questions answered")}
+      <form class="card${c ? " locked" : ""}" data-quiz><fieldset><legend>${esc(x.q)}</legend>
+        ${x.options.map((o, j) => {
+          const mark = c && j === x.answer ? "good" : c && j === run.pick ? "bad" : "";
+          return `<label class="opt ${mark}"><input type="radio" name="o" value="${j}"${run.pick === j ? " checked" : ""}${c ? " disabled" : ""}><span>${esc(o)}</span>${mark ? `<span class="${mark === "good" ? "ok" : "no"}">${mark === "good" ? "✓ Correct" : "✗ Yours"}</span>` : ""}</label>`;
+        }).join("")}</fieldset>
+        ${c ? `<div class="why${right ? "" : " miss"}" role="status"><b>${right ? "Correct." : "Not quite."}</b> ${esc(x.why)}</div>` : ""}
+        <button class="btn"${run.pick == null ? " disabled" : ""}>${!c ? "Check answer" : run.i + 1 < n ? "Next question" : "See results"}</button></form></div>`;
   }
 
-  const countLabel = (z) => { const c = state.counts[z.id] || 0; return c >= z.count ? "✓ Complete" : `${c} / ${z.count}`; };
+  const tapInner = (z) => {
+    const c = zikrDone(z), t = z.count || 1;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="46"/>${c ? `<circle class="fill" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - (c / t) * 100}"/>` : ""}</svg>
+      <b class="num">${c}</b><span class="small num">${c >= t ? "✓ Complete" : "of " + t}</span>`;
+  };
+  const tapLabel = (z) => `Count ${z.title}: ${zikrDone(z)} of ${z.count || 1}`;
+  const groupBar = (g) => `<div class="row between small"><span class="soft">${esc(g.note)}</span><span class="num">${groupDone(g)} of ${g.items.length} complete</span></div><div style="margin-top:.5rem">${bar(groupDone(g), g.items.length, "Azkar completed")}</div>`;
   function azkar(g) {
-    return `<h1>Daily azkar</h1><div class="tabs">${AZKAR.map((x) =>
-      `<a href="#/azkar/${x.id}" ${x === g ? 'aria-current="page"' : ""}>${esc(x.title)}</a>`).join("")}</div>
-      <p class="soft">${esc(g.note)}. Press the counter each time you say one. Counters restart each day.</p>
-      ${g.items.map((z) => `<section class="zikr"><h3>${esc(z.title)}</h3><p class="ar" lang="ar" dir="rtl">${esc(z.ar)}</p><p>${esc(z.en)}</p>
-      <div class="count"><span class="soft small">${esc(z.source)}</span><button data-count="${z.id}" aria-label="Count ${esc(z.title)}: ${countLabel(z)}" ${(state.counts[z.id] || 0) >= z.count ? "disabled" : ""}>${countLabel(z)}</button></div></section>`).join("")}
-      <div class="actions"><button class="alt" data-reset="${g.id}">Reset these counters</button></div>`;
+    return `<div class="head"><h1>Daily azkar</h1><p class="soft">Tap the circle each time you say one. Counters restart each day.</p></div>
+      <nav class="chips" aria-label="Azkar categories">${Z.map((x) => `<a href="#azkar/${enc(x.id)}"${x === g ? ' aria-current="page"' : ""}>${esc(x.title)}</a>`).join("")}</nav>
+      <div id="group-bar">${groupBar(g)}</div>
+      <div class="zikrs">${g.items.map((z) => `<section class="card zikr"><div class="text"><h2>${esc(z.title)}</h2><p class="ar" lang="ar" dir="rtl">${esc(z.ar)}</p><p>${esc(z.en)}</p><p class="soft small">${esc(z.source)}</p></div>
+        <div class="tap-area"><button class="tap${zikrDone(z) >= (z.count || 1) ? " full" : ""}" type="button" data-tap="${esc(z.id)}" aria-label="${esc(tapLabel(z))}">${tapInner(z)}</button>
+        <button class="link" type="button" data-undo="${esc(z.id)}" aria-label="Undo one count of ${esc(z.title)}"${zikrDone(z) ? "" : " disabled"}>Undo one</button></div></section>`).join("")}</div>
+      <p style="margin-top:1.5rem"><button class="btn alt" type="button" data-reset="${esc(g.id)}">Reset these counters</button></p>`;
   }
 
-  function render(moveFocus) {
-    const [page, id] = location.hash.replace(/^#\/?/, "").split("/");
-    const missing = `<h1>Page not found</h1><p><a href="#/">Go to the home page</a></p>`;
-    const find = (item, view) => (item ? view(item) : missing);
-    app.innerHTML = !page ? home()
-      : page === "lessons" ? (id ? find(lessonOf(id), lesson) : lessons())
-      : page === "quizzes" ? (id ? find(quizOf(id), quiz) : quizzes())
-      : page === "azkar" ? find(id ? AZKAR.find((g) => g.id === id) : AZKAR[0], azkar)
-      : missing;
-    document.querySelectorAll("nav a").forEach((a) =>
-      a.getAttribute("href") === "#/" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-    const h = app.querySelector("h1");
-    document.title = page ? h.textContent + " | Islam Noor Academy" : "Islam Noor Academy";
-    if (moveFocus) { scrollTo(0, 0); app.focus({ preventScroll: true }); }
+  function prayer() {
+    const p = place(), t = p && dayTimes(p, civilDay(p, Date.now())), q = p && qibla(p), near = q && q.km < 25;
+    const opt = (v, name, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(name)}</option>`;
+    return `<div class="head"><h1>Prayer times and qibla</h1><p class="soft">${esc(dates())}</p></div>
+      <div class="two"><section class="card">${nextCard(true)}
+        ${t ? `<table class="times num"><caption class="sr">Today's prayer times</caption><tbody>${PRAYERS.map((k) => `<tr${next && next.at === t[k] ? ' class="now"' : ""}><th scope="row">${k}</th><td>${timeAt(t[k], p)}</td></tr>`).join("")}</tbody></table>` : ""}
+        <div class="fields"><label>City<select data-set="city">${p && !p.gps ? "" : `<option value="" selected>${p ? "My location" : "Choose a city"}</option>`}${CITIES.map((c) => opt(c.name, c.name, p && c.name === p.name)).join("")}</select></label>
+          <button class="btn alt" type="button" data-locate>Use my exact location</button><p class="small no" role="status" id="locate-msg"></p>
+          ${p ? `<label>Calculation method<select data-set="method">${Object.keys(METHODS).map((k) => opt(k, METHODS[k][0], k === methodOf(p))).join("")}</select></label>
+          <label>Asr<select data-set="asr">${opt("standard", "Standard (Maliki, Shafi'i, Hanbali)", state.asr !== "hanafi")}${opt("hanafi", "Hanafi", state.asr === "hanafi")}</select></label>` : ""}</div>
+        <p class="soft small" style="margin-top:1rem">These times are calculated and can differ from your mosque by a few minutes. Follow your local mosque's timetable where there is one.</p></section>
+      <section class="card"><h2>Qibla</h2>${!p ? `<p class="soft" style="margin-top:.5rem">Choose your city to see the direction.</p>` : near ? `<p style="margin-top:.5rem">You are in or near Makkah. Face the Ka'bah itself; a direction worked out from the city centre is not precise enough here.</p>` : `
+        <svg class="compass" viewBox="0 0 200 200" role="img" aria-label="Qibla is ${Math.round(q.deg)} degrees clockwise from north"><path d="M100 0l-6 9h12z" fill="var(--soft)"/><g class="dial"><circle cx="100" cy="100" r="86" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/>
+          ${[..."NESW"].map((d, i) => `<text x="100" y="32" transform="rotate(${i * 90} 100 100)">${d}</text>`).join("")}
+          <g transform="rotate(${q.deg} 100 100)"><path d="M100 152V58" stroke="var(--good)" stroke-width="4" stroke-linecap="round"/><path d="M100 42l-11 20h22z" fill="var(--good)"/></g><circle cx="100" cy="100" r="6" fill="var(--ink)"/></g></svg>
+        <p class="num"><b>${Math.round(q.deg)}°</b> clockwise from true north, about ${Math.round(q.km).toLocaleString()} km from the Ka'bah</p>
+        <p class="row" style="margin-top:1rem"><button class="btn alt" type="button" data-compass>Use phone compass</button></p>
+        <p class="small soft" id="compass-msg" role="status" style="margin-top:.75rem">Without a compass, the dial has north at the top.</p>`}</section></div>`;
+  }
+
+  /* ---------- Routing: #lessons, #lessons?c=Worship, #lessons/id ---------- */
+  const NAV = [["home", "Home"], ["lessons", "Lessons"], ["quizzes", "Quizzes"], ["azkar", "Azkar"], ["prayer", "Prayer & Qibla"]];
+  $(".topnav").innerHTML = NAV.map(([id, name]) => `<a href="#${id}">${esc(name)}</a>`).join("");
+  $(".tabbar").innerHTML = NAV.map(([id, name]) => `<a href="#${id}">${icon(id)}<span>${esc(name)}</span></a>`).join("");
+  const dec = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
+  let page = "", here = "";
+
+  function render() {
+    here = location.hash;
+    const [path, query] = here.replace(/^#\/?/, "").split("?"); // old "#/lessons/id" links still work
+    const [a, b] = path.split("/").map(dec);
+    page = a || "home";
+    const find = (item, view) => (item ? view(item) : missing());
+    if (page === "lessons" && !b) {
+      const c = dec((query || "").replace(/^c=/, ""));
+      filter = cats.includes(c) ? c : "";
+      listHash = "#lessons" + (filter ? "?c=" + encodeURIComponent(filter) : "");
+    }
+    app.innerHTML = page === "home" ? home()
+      : page === "lessons" ? (b ? find(lessonOf(b), reader) : lessons())
+      : page === "quizzes" ? (b ? find(quizOf(b), quiz) : quizzes())
+      : page === "azkar" ? find(b ? Z.find((g) => g.id === b) : Z[0], azkar)
+      : page === "prayer" ? prayer() : missing();
+    $$(".topnav a, .tabbar a").forEach((x) => x.getAttribute("href") === "#" + page ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+    document.title = page === "home" ? "Islam Noor Academy" : $("h1", app).textContent + " | Islam Noor Academy";
+  }
+
+  // Links open at the top; browser Back returns to the earlier scroll position.
+  const scrolls = {};
+  let clicked = false;
+  history.scrollRestoration = "manual";
+  document.addEventListener("click", (e) => { const a = e.target.closest("a[href^='#']"); if (a) clicked = a.getAttribute("href") !== location.hash; }, true);
+  addEventListener("hashchange", () => {
+    scrolls[here] = scrollY;
+    if (run && /^#\/?quizzes\//.test(here)) { // leaving a finished quiz starts it fresh next time
+      const q = quizOf(run.id); if (q && run.i >= q.questions.length) run = null;
+    }
+    render();
+    app.focus({ preventScroll: true });
+    scrollTo(0, clicked ? 0 : scrolls[here] || 0);
+    clicked = false;
+  });
+
+  /* ---------- Actions ---------- */
+  const zikrOf = (id) => Z.flatMap((g) => g.items).find((z) => z.id === id);
+  function setCount(id, change) {
+    newDay();
+    const z = zikrOf(id), t = z.count || 1, was = zikrDone(z);
+    const c = Math.max(0, Math.min(t, was + change));
+    state.counts[id] = c; save();
+    const card = $$("[data-tap]").find((b) => b.dataset.tap === id);
+    card.innerHTML = tapInner(z); card.setAttribute("aria-label", tapLabel(z)); card.classList.toggle("full", c >= t);
+    card.nextElementSibling.disabled = !c;
+    if (c === t && was < t && navigator.vibrate) navigator.vibrate(40);
+    $("#group-bar").innerHTML = groupBar(Z.find((g) => g.items.includes(z)));
   }
 
   app.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
+    const b = e.target.closest("button"), d = b && b.dataset;
     if (!b) return;
-    if (b.dataset.done) {
-      const id = b.dataset.done;
-      state.done[id] = !state.done[id]; save();
-      b.textContent = state.done[id] ? "Mark as not done" : "Mark as done";
-    } else if (b.dataset.count) {
-      const z = AZKAR.flatMap((g) => g.items).find((x) => x.id === b.dataset.count);
-      state.counts[z.id] = Math.min(z.count, (state.counts[z.id] || 0) + 1); save();
-      b.textContent = countLabel(z);
-      b.setAttribute("aria-label", `Count ${z.title}: ${countLabel(z)}`);
-      b.disabled = state.counts[z.id] >= z.count;
-    } else if (b.dataset.reset) {
-      AZKAR.find((g) => g.id === b.dataset.reset).items.forEach((z) => delete state.counts[z.id]);
-      save(); render(true);
+    if ("cat" in d) {
+      history.replaceState(null, "", "#lessons" + (d.cat ? "?c=" + encodeURIComponent(d.cat) : ""));
+      render(); $("[data-cat][aria-pressed=true]").focus();
+    } else if (d.done) {
+      state.done[d.done] = !state.done[d.done]; save();
+      const on = state.done[d.done];
+      b.textContent = on ? "✓ Completed" : "Mark complete"; b.classList.toggle("is-done", on); b.setAttribute("aria-pressed", on);
+    } else if (d.tap) setCount(d.tap, 1);
+    else if (d.undo) setCount(d.undo, -1);
+    else if (d.reset) { Z.find((g) => g.id === d.reset).items.forEach((z) => delete state.counts[z.id]); save(); render(); scrollTo(0, 0); }
+    else if ("retry" in d) { run = null; render(); scrollTo(0, 0); }
+    else if ("locate" in d) locate(b);
+    else if ("compass" in d) startCompass();
+  });
+  app.addEventListener("change", (e) => {
+    const k = e.target.dataset.set;
+    if (e.target.name === "o") { run.pick = +e.target.value; $("form .btn").disabled = false; }
+    else if (k && e.target.value) {
+      if (k === "city") { state.place = { city: e.target.value }; delete state.method; } else state[k] = e.target.value;
+      save(); refreshPrayer(); $(`[data-set=${k}]`).focus();
     }
   });
-
   app.addEventListener("submit", (e) => {
     e.preventDefault();
-    const q = quizOf(e.target.dataset.quiz);
-    let score = 0;
-    e.target.querySelectorAll("fieldset").forEach((f, i) => {
-      const x = q.questions[i], ok = Number(f.querySelector("input:checked").value) === x.answer;
-      if (ok) score++;
-      f.querySelector(".feedback").innerHTML = `<p><span class="${ok ? "right" : "wrong"}">${ok ? "Correct." : "Not quite. Answer: " + esc(x.options[x.answer]) + "."}</span> ${esc(x.why)}</p>`;
-    });
-    state.scores[q.lessonId] = Math.max(state.scores[q.lessonId] || 0, score); save();
-    document.getElementById("result").innerHTML = `<h2>You scored ${score} out of ${q.questions.length}</h2><p class="soft">Change your answers and check again whenever you like.</p>`;
+    if (!run || run.pick == null) return;
+    const q = quizOf(run.id);
+    if (!run.checked) { run.checked = true; run.picks[run.i] = run.pick; }
+    else { run.i++; run.pick = null; run.checked = false; }
+    if (run.i >= q.questions.length) {
+      const score = q.questions.filter((x, i) => run.picks[i] === x.answer).length;
+      state.scores[run.id] = Math.max(state.scores[run.id] || 0, score); save();
+    }
+    render();
+    if (run.checked) $("form .btn").focus(); else { app.focus({ preventScroll: true }); scrollTo(0, 0); }
   });
 
-  addEventListener("hashchange", () => render(true));
-  render(false);
+  function locate(b) {
+    const msg = $("#locate-msg"), fail = () => { msg.textContent = "Your location isn't available. Allow location access, or choose the nearest city."; b.disabled = false; };
+    if (!navigator.geolocation) return fail();
+    b.disabled = true;
+    navigator.geolocation.getCurrentPosition((g) => {
+      state.place = { lat: +g.coords.latitude.toFixed(3), lng: +g.coords.longitude.toFixed(3) };
+      delete state.method; save(); refreshPrayer();
+    }, fail, { timeout: 15000, maximumAge: 6e5 });
+  }
+
+  let gotHeading = false, listening = false;
+  function onTurn(e) {
+    const raw = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : null;
+    const dial = $(".compass .dial"), p = place();
+    if (raw == null || !dial || !p) return;
+    gotHeading = true;
+    const angle = (screen.orientation && screen.orientation.angle) || 0, heading = mod(raw + angle, 360);
+    dial.style.transform = `rotate(${-heading}deg)`;
+    const off = Math.abs(mod(qibla(p).deg - heading + 180, 360) - 180);
+    const text = off < 5 ? "You are facing the qibla." : "Turn until the arrow points straight up. Hold the phone flat, away from metal.";
+    if ($("#compass-msg").textContent !== text) $("#compass-msg").textContent = text;
+  }
+  async function startCompass() {
+    const say = (s) => { const m = $("#compass-msg"); if (m) m.textContent = s; };
+    const D = window.DeviceOrientationEvent;
+    if (!D) return say("This device has no compass. Use the angle above with a separate one.");
+    try { if (D.requestPermission && (await D.requestPermission()) !== "granted") return say("Compass access was not allowed. You can allow it in your browser settings."); }
+    catch (e) { return say("The compass couldn't start in this browser."); }
+    if (!listening) { listening = true; addEventListener("deviceorientationabsolute", onTurn); addEventListener("deviceorientation", onTurn); }
+    setTimeout(() => { if (!gotHeading) say("No compass reading on this device. Use the angle above with a separate compass."); }, 2500);
+  }
+
+  /* ---------- Theme and clock ---------- */
+  const themeBtn = $("#theme");
+  function paintTheme() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    themeBtn.innerHTML = icon(dark ? "sun" : "moon");
+    themeBtn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  themeBtn.addEventListener("click", () => {
+    state.theme = document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    save(); paintTheme();
+  });
+  function paintPill() {
+    $("#pill").innerHTML = icon("prayer") + (next ? `<span>${next.name} ${timeAt(next.at, next.p)}</span><span class="long soft">Qibla</span>` : "<span>Prayer times</span>");
+  }
+  function refreshPrayer() { next = findNext(Date.now()); paintPill(); if (page === "home" || page === "prayer") render(); }
+  function tick() {
+    if (newDay() && page === "azkar") render();
+    if (next && Date.now() >= next.at) refreshPrayer();
+    const el = $("[data-countdown]");
+    if (el && next) el.textContent = left(next.at - Date.now());
+  }
+  setInterval(tick, 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+
+  paintTheme(); paintPill(); render();
 })();
 </script>
 </body>
