@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Islam Noor Academy: short lessons, quizzes and daily azkar.">
+<title>Islam Noor Academy</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f6f8;--panel:#fff;--ink:#14283a;--soft:#506577;--line:#d3dde4;--accent:#17608a;--on:#fff;--tint:#e2eef5;--good:#1d6b45;--bad:#a5342c}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a25;--panel:#152533;--ink:#e6eef4;--soft:#a0b3c2;--line:#2a3f50;--accent:#7cc0e6;--on:#0b1823;--tint:#1c3447;--good:#7fd0a5;--bad:#f2a199}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:56rem;margin:auto;padding-inline:1.25rem}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;align-items:center;justify-content:space-between;padding-block:.75rem}
+.brand{font-weight:700;color:var(--ink);text-decoration:none;font-size:1.15rem}
+nav{display:flex;gap:.25rem;margin-inline:-.7rem}
+nav a{padding:.5rem .7rem;border-radius:6px;color:var(--soft);text-decoration:none}
+nav a[aria-current]{background:var(--tint);color:var(--ink);font-weight:600}
+main{padding-block:2rem 4rem;outline:none}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.2;margin:0 0 .5rem;text-wrap:balance}
+h2{font-size:1.25rem;margin:2.2rem 0 .5rem}
+h3{font-size:1.05rem;margin:0}
+p{margin:.4rem 0;max-width:65ch}
+a{color:var(--accent)}
+.soft{color:var(--soft)}small,.small{font-size:.9rem}
+.rows{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rows li+li{border-top:1px solid var(--line)}
+.rows a{display:flex;gap:1rem;justify-content:space-between;align-items:center;padding:1rem 1.15rem;color:inherit;text-decoration:none}
+.rows a:hover{background:var(--tint)}
+.rows b{display:block}
+.state{flex:none;font-size:.9rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.done{color:var(--good);font-weight:600}
+.ar{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:1.6rem;line-height:2.15;max-width:none;margin:0}
+.quote{margin:1.5rem 0;padding:1.25rem;background:var(--tint);border-radius:10px}
+.quote p:last-child{margin-bottom:0}
+main li{margin:.3rem 0}.rows li{margin:0}
+button,.btn{display:inline-block;font:inherit;font-weight:600;min-height:44px;padding:.55rem 1.1rem;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on);cursor:pointer;text-decoration:none}
+.alt{background:transparent;color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+fieldset{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:1.25rem 0;padding:1rem 1.15rem;min-width:0}
+legend{font-weight:600;padding:0;float:left;width:100%;margin-bottom:.4rem}legend+*{clear:both}
+label{display:flex;gap:.7rem;align-items:center;padding:.5rem;border-radius:6px;cursor:pointer}
+label:hover{background:var(--tint)}
+input{accent-color:var(--accent);width:1.1rem;height:1.1rem;flex:none}
+.right{color:var(--good);font-weight:600}.wrong{color:var(--bad);font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.25rem 0}
+.tabs a{padding:.5rem .9rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);background:var(--panel)}
+.tabs a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.zikr{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1.15rem;margin:1rem 0}
+.zikr .ar{margin:.5rem 0}
+.count{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-top:1rem}
+.count button{min-width:8.5rem;font-variant-numeric:tabular-nums;touch-action:manipulation}
+.count button:disabled{background:transparent;color:var(--good);border-color:var(--good);cursor:default}
+footer{border-top:1px solid var(--line);padding-block:1.25rem;color:var(--soft);font-size:.9rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#/">Islam Noor Academy</a>
+  <nav aria-label="Main"><a href="#/lessons">Lessons</a><a href="#/quizzes">Quizzes</a><a href="#/azkar">Azkar</a></nav>
+</div></header>
+<main class="wrap" id="app" tabindex="-1"><noscript>Please turn on JavaScript to use this site.</noscript></main>
+<footer><div class="wrap">For questions about your own situation, ask a qualified scholar. Your progress is saved only in this browser.</div></footer>
+
+<script src="data/lessons.js"></script>
+<script src="data/quizzes.js"></script>
+<script src="data/azkar.js"></script>
+<script>
+(function () {
+  const app = document.getElementById("app");
+  const KEY = "islam-noor-academy";
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join("-");
+  const obj = (v) => (v && typeof v === "object" ? v : {});
+
+  let saved = {};
+  try { saved = obj(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+  const state = { done: obj(saved.done), scores: obj(saved.scores), day: today,
+    counts: saved.day === today ? obj(saved.counts) : {} }; // counters restart each day
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+  const lessonOf = (id) => LESSONS.find((l) => l.id === id);
+  const quizOf = (id) => QUIZZES.find((q) => q.lessonId === id);
+  const row = (href, title, sub, status, done) =>
+    `<li><a href="${href}"><span><b>${esc(title)}</b><span class="soft small">${esc(sub)}</span></span><span class="state ${done ? "done" : ""}">${esc(status)}</span></a></li>`;
+  const lessonRow = (l) => row("#/lessons/" + l.id, l.title, l.summary, state.done[l.id] ? "✓ Done" : l.minutes + " min", state.done[l.id]);
+
+  function home() {
+    const next = LESSONS.find((l) => !state.done[l.id]);
+    const n = LESSONS.filter((l) => state.done[l.id]).length;
+    return `<h1>Learn your deen, one short lesson at a time</h1>
+      <p class="soft">Lessons with sources from the Quran and hadith, a quiz for each one, and a counter for your daily azkar.</p>
+      <h2>${next ? (n ? "Continue learning" : "Start here") : "All lessons complete, alhamdulillah"}</h2>
+      <p class="soft small">${n} of ${LESSONS.length} lessons complete</p>
+      <ul class="rows">${next ? lessonRow(next) : row("#/quizzes", "Review with quizzes", "Test what you remember", "", false)}</ul>
+      <h2>Today's azkar</h2><ul class="rows">${AZKAR.map((g) => {
+        const d = g.items.filter((z) => (state.counts[z.id] || 0) >= z.count).length;
+        return row("#/azkar/" + g.id, g.title, g.note, d + " / " + g.items.length, d === g.items.length);
+      }).join("")}</ul>`;
+  }
+
+  function lessons() {
+    const cats = [...new Set(LESSONS.map((l) => l.category))];
+    return `<h1>Lessons</h1>` + cats.map((c) =>
+      `<h2>${esc(c)}</h2><ul class="rows">${LESSONS.filter((l) => l.category === c).map(lessonRow).join("")}</ul>`).join("");
+  }
+
+  function lesson(l) {
+    const items = (a) => a.map((x) => `<li>${esc(x)}</li>`).join("");
+    const body = l.sections.map((s) => `<h2>${esc(s.heading)}</h2>` +
+      (s.text ? `<p>${esc(s.text)}</p>` : "") + (s.list ? `<ul>${items(s.list)}</ul>` : "") + (s.steps ? `<ol>${items(s.steps)}</ol>` : "")).join("");
+    return `<p><a href="#/lessons">All lessons</a></p><h1>${esc(l.title)}</h1><p class="soft">${esc(l.summary)}</p>
+      ${l.quote ? `<div class="quote"><p class="ar" lang="ar" dir="rtl">${esc(l.quote.ar)}</p><p>${esc(l.quote.en)}</p><p class="soft small">${esc(l.quote.source)}</p></div>` : ""}
+      ${body}<div class="actions"><button data-done="${l.id}">${state.done[l.id] ? "Mark as not done" : "Mark as done"}</button>
+      ${quizOf(l.id) ? `<a class="btn alt" href="#/quizzes/${l.id}">Take the quiz</a>` : ""}</div>`;
+  }
+
+  function quizzes() {
+    return `<h1>Quizzes</h1><p class="soft">Your best score is kept for each quiz.</p><ul class="rows">${QUIZZES.map((q) => {
+      const best = state.scores[q.lessonId], n = q.questions.length;
+      return row("#/quizzes/" + q.lessonId, lessonOf(q.lessonId).title, n + " questions", best == null ? "Not taken" : `Best ${best} / ${n}`, best === n);
+    }).join("")}</ul>`;
+  }
+
+  function quiz(q) {
+    return `<p><a href="#/quizzes">All quizzes</a></p><h1>${esc(lessonOf(q.lessonId).title)}</h1>
+      <form data-quiz="${q.lessonId}">${q.questions.map((x, i) => `<fieldset><legend>${i + 1}. ${esc(x.q)}</legend>
+      ${x.options.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}" required>${esc(o)}</label>`).join("")}
+      <div class="feedback"></div></fieldset>`).join("")}
+      <div role="status" id="result"></div>
+      <div class="actions"><button>Check answers</button><a class="btn alt" href="#/lessons/${q.lessonId}">Read the lesson</a></div></form>`;
+  }
+
+  const countLabel = (z) => { const c = state.counts[z.id] || 0; return c >= z.count ? "✓ Complete" : `${c} / ${z.count}`; };
+  function azkar(g) {
+    return `<h1>Daily azkar</h1><div class="tabs">${AZKAR.map((x) =>
+      `<a href="#/azkar/${x.id}" ${x === g ? 'aria-current="page"' : ""}>${esc(x.title)}</a>`).join("")}</div>
+      <p class="soft">${esc(g.note)}. Press the counter each time you say one. Counters restart each day.</p>
+      ${g.items.map((z) => `<section class="zikr"><h3>${esc(z.title)}</h3><p class="ar" lang="ar" dir="rtl">${esc(z.ar)}</p><p>${esc(z.en)}</p>
+      <div class="count"><span class="soft small">${esc(z.source)}</span><button data-count="${z.id}" aria-label="Count ${esc(z.title)}: ${countLabel(z)}" ${(state.counts[z.id] || 0) >= z.count ? "disabled" : ""}>${countLabel(z)}</button></div></section>`).join("")}
+      <div class="actions"><button class="alt" data-reset="${g.id}">Reset these counters</button></div>`;
+  }
+
+  function render(moveFocus) {
+    const [page, id] = location.hash.replace(/^#\/?/, "").split("/");
+    const missing = `<h1>Page not found</h1><p><a href="#/">Go to the home page</a></p>`;
+    const find = (item, view) => (item ? view(item) : missing);
+    app.innerHTML = !page ? home()
+      : page === "lessons" ? (id ? find(lessonOf(id), lesson) : lessons())
+      : page === "quizzes" ? (id ? find(quizOf(id), quiz) : quizzes())
+      : page === "azkar" ? find(id ? AZKAR.find((g) => g.id === id) : AZKAR[0], azkar)
+      : missing;
+    document.querySelectorAll("nav a").forEach((a) =>
+      a.getAttribute("href") === "#/" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    const h = app.querySelector("h1");
+    document.title = page ? h.textContent + " | Islam Noor Academy" : "Islam Noor Academy";
+    if (moveFocus) { scrollTo(0, 0); app.focus({ preventScroll: true }); }
+  }
+
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.done) {
+      const id = b.dataset.done;
+      state.done[id] = !state.done[id]; save();
+      b.textContent = state.done[id] ? "Mark as not done" : "Mark as done";
+    } else if (b.dataset.count) {
+      const z = AZKAR.flatMap((g) => g.items).find((x) => x.id === b.dataset.count);
+      state.counts[z.id] = Math.min(z.count, (state.counts[z.id] || 0) + 1); save();
+      b.textContent = countLabel(z);
+      b.setAttribute("aria-label", `Count ${z.title}: ${countLabel(z)}`);
+      b.disabled = state.counts[z.id] >= z.count;
+    } else if (b.dataset.reset) {
+      AZKAR.find((g) => g.id === b.dataset.reset).items.forEach((z) => delete state.counts[z.id]);
+      save(); render(true);
+    }
+  });
+
+  app.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = quizOf(e.target.dataset.quiz);
+    let score = 0;
+    e.target.querySelectorAll("fieldset").forEach((f, i) => {
+      const x = q.questions[i], ok = Number(f.querySelector("input:checked").value) === x.answer;
+      if (ok) score++;
+      f.querySelector(".feedback").innerHTML = `<p><span class="${ok ? "right" : "wrong"}">${ok ? "Correct." : "Not quite. Answer: " + esc(x.options[x.answer]) + "."}</span> ${esc(x.why)}</p>`;
+    });
+    state.scores[q.lessonId] = Math.max(state.scores[q.lessonId] || 0, score); save();
+    document.getElementById("result").innerHTML = `<h2>You scored ${score} out of ${q.questions.length}</h2><p class="soft">Change your answers and check again whenever you like.</p>`;
+  });
+
+  addEventListener("hashchange", () => render(true));
+  render(false);
+})();
+</script>
+</body>
+</html>
