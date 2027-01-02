@@ -167,6 +167,31 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem calc(6rem + env(saf
 .link{min-height:2.75rem;padding:0 .8rem;border:0;background:none;color:var(--accent);font:inherit;font-size:.875rem;cursor:pointer}
 .link:disabled{visibility:hidden}
 
+/* Account and instructor */
+.narrow{max-width:34rem;margin-inline:auto;display:grid;gap:1.25rem}.narrow>.head,.narrow>.chips{margin-bottom:0}
+.narrow .card{display:grid;gap:.8rem;justify-items:start;margin-top:0}.narrow .card>label,.narrow .card>dl{width:100%}
+.fields input,.tools input{width:100%;min-width:0;min-height:2.9rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:inherit}
+#who{overflow-wrap:anywhere}
+#notice:empty,#sync-note:empty{display:none}
+.dash .wide{grid-column:1/-1}.dash .row .btn{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:0}.stats dd{margin:0;font-size:1.25rem;font-weight:600}
+.avatar{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--c-home);color:var(--on);font-weight:600;font-size:.95rem}
+#me{text-decoration:none}
+.tools{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem}.tools input{flex:1 1 14rem}
+.roster{padding:.4rem 1.1rem;margin-bottom:1rem}
+.roster table{width:100%;border-collapse:collapse}
+.roster th,.roster td{padding:.8rem .5rem;text-align:start;font-weight:400}
+.roster thead th{color:var(--soft);font-size:.85rem}
+.roster tbody tr{border-top:1px solid var(--line)}.roster tbody th{font-weight:600;overflow-wrap:anywhere}
+@media(max-width:47.99rem){
+  .roster thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .roster table,.roster tbody,.roster tr,.roster th,.roster td{display:block}
+  .roster tbody tr{padding:.9rem 0}.roster tbody tr:first-child{border-top:0}
+  .roster th,.roster td{padding:.15rem 0}
+  .roster td[data-label]{display:flex;justify-content:space-between;gap:1rem}
+  .roster td[data-label]::before{content:attr(data-label);color:var(--soft)}
+}
+
 /* Prayer and qibla */
 .two{display:grid;gap:1.25rem;align-items:start}
 .times{width:100%;border-collapse:collapse;margin-top:1rem}
@@ -183,7 +208,8 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
 
 @media(min-width:42rem){.zikr{grid-template-columns:1fr 11rem}.pill .long{display:inline}}
 @media(max-width:41.99rem){.pill .long{display:none}.pill{padding:0 .65rem}.top .wrap{gap:.35rem}.brand{font-size:.92rem}.lang .full{display:none}.lang .short{display:inline}}
-@media(max-width:26.99rem){.brand svg,.pill svg.i{display:none}.lang{padding:0}}
+@media(max-width:26.99rem){.brand svg,.pill svg.i{display:none}.lang{padding:0;min-width:0}.icon-btn{width:2.4rem}}
+@media(max-width:23.99rem){.pname{display:none}.top .wrap{gap:.2rem}}
 @media(min-width:52rem){.dash{grid-template-columns:3fr 2fr}.two{grid-template-columns:3fr 2fr}}
 @media(min-width:64rem){.topnav{display:flex}.tabbar{display:none}footer{padding-bottom:1.5rem}main{padding-block:2.25rem 4rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -196,6 +222,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
     <span id="brand">Islam Noor Academy</span></a>
   <nav class="topnav"></nav>
   <a class="pill num" href="#prayer" id="pill" data-tone="prayer"></a>
+  <a class="icon-btn" id="me" href="#account"></a>
   <button class="icon-btn lang" id="lang" type="button"></button>
   <button class="icon-btn" id="theme" type="button"></button>
 </div></header>
@@ -207,6 +234,8 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
 <script src="data/quizzes.js"></script>
 <script src="data/azkar.js"></script>
 <script>
+const SUPABASE_URL = "https://gpnntlahtogzzedsmkar.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
 (function () {
   "use strict";
   const L = window.LESSONS || [], Z = window.AZKAR || [];
@@ -224,19 +253,40 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
   const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const app = $("#app");
 
-  /* ---------- Saved state (same key and fields as the earlier version) ---------- */
-  const KEY = "islam-noor-academy";
+  /* ---------- Saved state ---------- */
+  // Settings stay on the device. Progress is kept apart: one copy for the guest, one per signed-in account.
+  const KEY = "islam-noor-academy", GUEST_KEY = "ina_guest_progress", AUTH_KEY = "ina_auth";
+  const userKey = (id) => "ina_progress_" + id;
   const obj = (v) => (v && typeof v === "object" ? v : {});
+  const readStore = (key) => { try { return obj(JSON.parse(localStorage.getItem(key))); } catch (e) { return {}; } };
+  const writeStore = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} };
   const dayKey = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"); };
-  let state = {};
-  try { state = obj(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
-  state.done = obj(state.done); state.scores = obj(state.scores); state.counts = obj(state.counts);
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const PROGRESS = ["done", "scores", "counts", "day", "last", "azkarTotal"];
+  const toProgress = (p) => ({ done: { ...obj(p.done) }, scores: { ...obj(p.scores) }, counts: { ...obj(p.counts) }, day: p.day || "", last: p.last || "",
+    azkarTotal: Number.isFinite(p.azkarTotal) ? p.azkarTotal : Object.values(obj(p.counts)).reduce((a, b) => a + b, 0) });
+  const sameProgress = (a, b) => {
+    const flat = (p) => JSON.stringify([...["done", "scores", "counts"].map((k) => Object.entries(p[k]).filter((x) => x[1] || k === "scores").sort((x, y) => (x[0] < y[0] ? -1 : 1))), p.day, p.last, p.azkarTotal]);
+    return flat(a) === flat(b);
+  };
+  let state = readStore(KEY), base = toProgress({}); // base: progress as last saved to the account
+  if (state.done || state.scores || state.counts) { // move progress saved by earlier versions
+    if (!localStorage.getItem(GUEST_KEY)) writeStore(GUEST_KEY, toProgress(state));
+  }
+  function loadProgress() {
+    const p = readStore(state.account ? userKey(state.account.id) : GUEST_KEY);
+    Object.assign(state, toProgress(p)); base = toProgress(obj(p.base)); newDay();
+  }
+  function store() { // this device only
+    const settings = { ...state }; PROGRESS.forEach((k) => delete settings[k]);
+    writeStore(KEY, settings);
+    if (state.account) writeStore(userKey(state.account.id), { ...toProgress(state), base }); else writeStore(GUEST_KEY, toProgress(state));
+  }
+  const save = () => { store(); queueSync(); };
   const newDay = () => { // azkar counters restart each day
     if (state.day === dayKey()) return false;
-    state.day = dayKey(); state.counts = {}; save(); return true;
+    state.day = dayKey(); state.counts = {}; store(); return true;
   };
-  newDay();
+  loadProgress(); store();
 
   /* ---------- Language ---------- */
   // English and Arabic wording for the interface. Lesson, quiz and azkar wording lives in the data files.
@@ -244,7 +294,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
   const UI = {
     en: {
       brand: "Islam Noor Academy", mainNav: "Main", lessonNav: "Lessons", azkarNav: "Azkar categories", filterNav: "Filter by category",
-      footer: "For questions about your own situation, ask a qualified scholar. Your progress and location are saved only in this browser.",
+      footer: "For questions about your own situation, ask a qualified scholar. Guest progress and your location stay in this browser. Account progress is saved online, where your instructor can see it.",
       home: "Home", lessons: "Lessons", quizzes: "Quizzes", azkar: "Azkar", prayer: "Prayer & Qibla", qibla: "Qibla", prayerTimes: "Prayer times",
       toLight: "Switch to light mode", toDark: "Switch to dark mode", general: "General", quiz: "Quiz",
       notFound: "Page not found", notFoundText: "This page may have moved.", goHome: "Go to home",
@@ -274,11 +324,25 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
       locateFail: "Your location isn't available. Allow location access, or choose the nearest city.", facing: "You are facing the qibla.",
       turn: "Turn until the arrow points straight up. Hold the phone flat, away from metal.", noCompass: "No compass reading on this device. Use the angle above with a separate compass.",
       compassDenied: "Compass access was not allowed. You can allow it in your browser settings.", compassError: "The compass couldn't start in this browser.",
+      account: "Account", accountOf: (n) => "Account: " + n, accountText: "Sign in to keep your progress on all your devices.", signIn: "Sign in", signUp: "Create account", signOut: "Sign out",
+      fullName: "Full name", email: "Email", password: "Password", pwHint: "Use at least 8 characters.", privacy: "Your instructor can see your name, progress and when you were last active.",
+      guestTitle: "No account needed", guestText: "Use everything as a guest. Your progress stays in this browser only.", asGuest: "Continue as guest",
+      joinTitle: "Save your progress", joinText: "Create a free account to keep your lessons, quizzes and azkar on all your devices.", joinBtn: "Sign in or create account",
+      signedInAs: "Signed in as", student: "Student", profile: "Profile", displayName: "Display name", saveName: "Save name", nameSaved: "Name saved.", signedOut: "You are signed out.",
+      mergeTitle: "Guest progress found", mergeText: (n) => `This browser has progress saved as a guest, with ${n} completed lesson${n === 1 ? "" : "s"}. If it's yours, add it to your account.`, mergeBtn: "Merge guest progress into my account", merged: "Guest progress added to your account.", notNow: "Not now",
+      syncBusy: "Saving to your account…", syncOk: "Saved to your account.", syncFail: "Saved on this device. We'll save it to your account when the connection works again.",
+      accountsDown: "Accounts can't be reached right now. You can continue as a guest.", profileFail: "Your profile couldn't be loaded. Reload the page to try again.",
+      checkEmail: "Almost done. Open the link we sent to your email, then sign in. If you already have an account, sign in with its password.", errLogin: "The email or password is incorrect.", errConfirm: "Open the confirmation link in your email first, then sign in.",
+      errExists: "This email already has an account. Sign in instead.", errWeak: "Choose a stronger password with at least 8 characters.", errEmail: "Check the email address and try again.", errClosed: "New accounts are closed at the moment.",
+      errRate: "Too many attempts. Wait a few minutes and try again.", errMail: "The confirmation email couldn't be sent. Please tell your instructor.", errName: "Enter your name.", errLink: "This email link has expired or was already used. Sign in, or create the account again.", errOther: "Something went wrong. Check your connection and try again.",
+      instructor: "Instructor dashboard", instructorText: "See every student's progress.", openRoster: "Open dashboard", onlyInstructors: "This page is for instructors only.", checking: "Checking your account…",
+      search: "Search by name", exportCsv: "Export CSV", reload: "Refresh list", students: (n) => n + (n === 1 ? " student" : " students"), rosterBusy: "Loading students…", rosterFail: "The student list couldn't be loaded. Try again.", noMatch: "No student matches this search.", noStudents: "No students have signed up yet.",
+      colName: "Name", colLessons: "Lessons completed", colQuizzes: "Quizzes", colScore: "Quiz score %", colAzkar: "Azkar total", colSeen: "Last active", quizSum: (n, p) => `${n} taken, ${p}%`, none: "None yet", never: "Not yet", justNow: "Just now", noName: "No name",
       names: {}
     },
     ar: {
       brand: "أكاديمية إسلام نور", mainNav: "القائمة الرئيسية", lessonNav: "التنقل بين الدروس", azkarNav: "أقسام الأذكار", filterNav: "تصفية حسب القسم",
-      footer: "للأسئلة المتعلقة بحالتك الخاصة، اسأل عالمًا مؤهلًا. يُحفظ تقدمك وموقعك في هذا المتصفح فقط.",
+      footer: "للأسئلة المتعلقة بحالتك الخاصة، اسأل عالمًا مؤهلًا. يبقى تقدم الزائر وموقعك في هذا المتصفح. أما تقدم الحساب فيُحفظ عبر الإنترنت ويمكن لمعلمك الاطلاع عليه.",
       home: "الرئيسية", lessons: "الدروس", quizzes: "الاختبارات", azkar: "الأذكار", prayer: "الصلاة والقبلة", qibla: "القبلة", prayerTimes: "مواقيت الصلاة",
       toLight: "التبديل إلى الوضع الفاتح", toDark: "التبديل إلى الوضع الداكن", general: "عام", quiz: "اختبار",
       notFound: "الصفحة غير موجودة", notFoundText: "ربما نُقلت هذه الصفحة.", goHome: "العودة إلى الرئيسية",
@@ -308,6 +372,20 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
       locateFail: "تعذّر تحديد موقعك. اسمح بالوصول إلى الموقع أو اختر أقرب مدينة.", facing: "أنت مستقبل القبلة.",
       turn: "استدر حتى يشير السهم إلى الأعلى. أبقِ الهاتف مستويًا وبعيدًا عن المعادن.", noCompass: "لا توجد قراءة للبوصلة على هذا الجهاز. استخدم الزاوية أعلاه مع بوصلة منفصلة.",
       compassDenied: "لم يُسمح بالوصول إلى البوصلة. يمكنك السماح به من إعدادات المتصفح.", compassError: "تعذّر تشغيل البوصلة في هذا المتصفح.",
+      account: "الحساب", accountOf: (n) => "الحساب: " + n, accountText: "سجّل الدخول لتحتفظ بتقدمك على جميع أجهزتك.", signIn: "تسجيل الدخول", signUp: "إنشاء حساب", signOut: "تسجيل الخروج",
+      fullName: "الاسم الكامل", email: "البريد الإلكتروني", password: "كلمة المرور", pwHint: "استخدم 8 أحرف على الأقل.", privacy: "يمكن لمعلمك الاطلاع على اسمك وتقدمك وآخر وقت نشاط لك.",
+      guestTitle: "لا حاجة إلى حساب", guestText: "استخدم كل المحتوى كزائر. يبقى تقدمك في هذا المتصفح فقط.", asGuest: "المتابعة كزائر",
+      joinTitle: "احفظ تقدمك", joinText: "أنشئ حسابًا مجانيًا لتحتفظ بالدروس والاختبارات والأذكار على جميع أجهزتك.", joinBtn: "الدخول أو إنشاء حساب",
+      signedInAs: "تم الدخول باسم", student: "طالب", profile: "الملف الشخصي", displayName: "الاسم الظاهر", saveName: "حفظ الاسم", nameSaved: "تم حفظ الاسم.", signedOut: "تم تسجيل خروجك.",
+      mergeTitle: "يوجد تقدم محفوظ كزائر", mergeText: (n) => `في هذا المتصفح تقدم محفوظ كزائر، وعدد الدروس المكتملة فيه: ${n}. إن كان لك فأضفه إلى حسابك.`, mergeBtn: "دمج تقدم الزائر في حسابي", merged: "أُضيف تقدم الزائر إلى حسابك.", notNow: "ليس الآن",
+      syncBusy: "جارٍ الحفظ في حسابك…", syncOk: "تم الحفظ في حسابك.", syncFail: "تم الحفظ على هذا الجهاز، وسنحفظه في حسابك عند عودة الاتصال.",
+      accountsDown: "تعذّر الوصول إلى الحسابات الآن. يمكنك المتابعة كزائر.", profileFail: "تعذّر تحميل ملفك الشخصي. أعد تحميل الصفحة للمحاولة مرة أخرى.",
+      checkEmail: "بقيت خطوة واحدة. افتح الرابط الذي أرسلناه إلى بريدك ثم سجّل الدخول. وإن كان لديك حساب من قبل فسجّل الدخول بكلمة مروره.", errLogin: "البريد الإلكتروني أو كلمة المرور غير صحيحة.", errConfirm: "افتح رابط التأكيد في بريدك أولًا ثم سجّل الدخول.",
+      errExists: "لهذا البريد حساب من قبل. سجّل الدخول بدلًا من ذلك.", errWeak: "اختر كلمة مرور أقوى من 8 أحرف على الأقل.", errEmail: "تحقق من البريد الإلكتروني وحاول مرة أخرى.", errClosed: "إنشاء الحسابات متوقف حاليًا.",
+      errRate: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.", errMail: "تعذّر إرسال رسالة التأكيد. أخبر معلمك من فضلك.", errName: "أدخل اسمك.", errLink: "انتهت صلاحية رابط البريد أو سبق استخدامه. سجّل الدخول أو أنشئ الحساب من جديد.", errOther: "حدث خطأ. تحقق من اتصالك وحاول مرة أخرى.",
+      instructor: "لوحة المعلم", instructorText: "اطّلع على تقدم جميع الطلاب.", openRoster: "فتح اللوحة", onlyInstructors: "هذه الصفحة للمعلمين فقط.", checking: "جارٍ التحقق من حسابك…",
+      search: "البحث بالاسم", exportCsv: "تصدير ملف CSV", reload: "تحديث القائمة", students: (n) => (n === 0 ? "لا يوجد طلاب" : arCount(n, "طالب واحد", "طالبان", "طلاب", "طالبًا")), rosterBusy: "جارٍ تحميل الطلاب…", rosterFail: "تعذّر تحميل قائمة الطلاب. حاول مرة أخرى.", noMatch: "لا يوجد طالب يطابق البحث.", noStudents: "لم يسجّل أي طالب بعد.",
+      colName: "الاسم", colLessons: "الدروس المكتملة", colQuizzes: "الاختبارات", colScore: "نسبة الاختبارات %", colAzkar: "مجموع الأذكار", colSeen: "آخر نشاط", quizSum: (n, p) => `العدد: ${n}، النتيجة: ${p}%`, none: "لا يوجد بعد", never: "ليس بعد", justNow: "الآن", noName: "بلا اسم",
       names: { // prayers, calculation methods and cities
         Fajr: "الفجر", Sunrise: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء",
         mwl: "رابطة العالم الإسلامي", egypt: "الهيئة المصرية العامة للمساحة", makkah: "أم القرى، مكة المكرمة", karachi: "جامعة العلوم الإسلامية، كراتشي", isna: "الجمعية الإسلامية لأمريكا الشمالية", indonesia: "إندونيسيا وسنغافورة",
@@ -335,6 +413,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
     quizzes: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l1.5 1.500L12 8M8 15l1.5 1.500L12 14M15 9.500h2M15 15.500h2"/>',
     azkar: '<circle cx="12" cy="4.5" r="1.8"/><circle cx="17.5" cy="7" r="1.8"/><circle cx="19" cy="12.5" r="1.8"/><circle cx="15" cy="17" r="1.8"/><circle cx="9" cy="17" r="1.8"/><circle cx="5" cy="12.5" r="1.8"/><circle cx="6.5" cy="7" r="1.8"/><path d="M12 19v3"/>',
     prayer: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.500l-2 5-5 2 2-5z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.400M17.6 17.600L19 19M19 5l-1.4 1.400M6.4 17.600L5 19"/>',
     moon: '<path d="M20 14.500A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.500z"/>',
     back: '<path d="M15 5l-7 7 7 7"/>'
@@ -486,7 +565,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
         <p class="meta">${esc(dates())}</p><h1>${ui("hero")}</h1>
         <div class="progress"><div class="row between small"><span>${ui("progress")}</span><span class="num">${ui("lessonsDone", n, L.length)}</span></div>${bar(n, L.length, ui("lessonsBar"))}</div>
       </section>
-      <div class="dash">
+      <div class="dash">${mergeCard(true)}${joinCard()}
         <section class="card" data-tone="home">${go
           ? `<h2>${ui(started ? "resume" : "first")}</h2><div class="lead">${star(L.indexOf(go) + 1)}<div><h3>${tx(go.title)}</h3><p class="soft">${tx(go.summary)}</p></div></div>
              <a class="btn" href="#lessons/${enc(go.id)}">${ui(started ? "resumeBtn" : "startBtn")}</a>`
@@ -605,6 +684,294 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
         <p class="small soft" id="compass-msg" role="status" style="margin-top:.75rem">${ui("noCompassYet")}</p>`}</section></div>`;
   }
 
+  /* ---------- Accounts and progress sync (Supabase) ---------- */
+  // What each person may read or change is enforced by the rules in supabase-setup.sql, not by this page.
+  let sb = null, user = null, profile = null; // profile holds the role, and is only ever filled from the database
+  let authReady = false, accountsDown = false, syncNote = "", syncTimer = 0, syncing = null, syncAgain = false;
+  let authMode = "in", authEmail = "", authName = "", notice = null; // notice: { key, bad }
+  let roster = null, rosterNote = "", rosterFind = "";
+
+  const hasProgress = (p) => Object.values(p.done).some(Boolean) || Object.keys(p.scores).length > 0 || p.azkarTotal > 0;
+  const guestProgress = () => toProgress(readStore(GUEST_KEY));
+  const isInstructor = () => !!(user && profile && profile.role === "instructor");
+  const shownName = () => (profile && profile.full_name) || (state.account && state.account.name) || "";
+
+  // Apply local changes made since `from` on top of another copy, so two devices do not undo each other.
+  function mergeProgress(from, local, other) {
+    const mix = (b, l, o) => {
+      const out = { ...o };
+      for (const k of new Set([...Object.keys(b), ...Object.keys(l)])) if ((l[k] || 0) !== (b[k] || 0)) { if (l[k]) out[k] = l[k]; else delete out[k]; }
+      return out;
+    };
+    const today = (p) => (p.day === local.day ? p.counts : {});
+    const scores = { ...other.scores };
+    for (const k of Object.keys(local.scores)) scores[k] = Math.max(scores[k] || 0, local.scores[k]);
+    return {
+      done: mix(from.done, local.done, other.done), scores, day: local.day, counts: mix(today(from), local.counts, today(other)),
+      last: local.last !== from.last ? local.last : other.last, azkarTotal: Math.max(0, other.azkarTotal + local.azkarTotal - from.azkarTotal)
+    };
+  }
+  // azkar_counts holds { total, day, today: { zikr id: count }, last }, where last is the last lesson opened.
+  const fromRow = (r) => toProgress(r ? {
+    done: Array.isArray(r.completed_lessons) ? Object.fromEntries(r.completed_lessons.map((id) => [id, true])) : r.completed_lessons,
+    scores: r.quiz_scores, counts: obj(r.azkar_counts).today, day: obj(r.azkar_counts).day, last: obj(r.azkar_counts).last, azkarTotal: obj(r.azkar_counts).total
+  } : {});
+  const toRow = (id, p) => ({
+    user_id: id, completed_lessons: Object.keys(p.done).filter((k) => p.done[k]), quiz_scores: p.scores,
+    azkar_counts: { total: p.azkarTotal, day: p.day, today: p.counts, last: p.last }, last_active_at: new Date().toISOString()
+  });
+
+  function setSyncNote(key) { syncNote = key; const el = $("#sync-note"); if (el) el.textContent = key ? ui(key) : ""; }
+  function queueSync() {
+    if (!user || sameProgress(toProgress(state), base)) return;
+    setSyncNote("syncBusy"); clearTimeout(syncTimer); syncTimer = setTimeout(() => sync(), 1200);
+  }
+  // Reads the saved row, adds this device's changes, writes it back. Resolves to true when everything is saved.
+  function sync(touch) {
+    if (!sb || !user) return Promise.resolve(false);
+    if (syncing) { syncAgain = true; return syncing.then(() => sync()); }
+    clearTimeout(syncTimer); syncAgain = false; setSyncNote("syncBusy");
+    const id = user.id, gone = () => !user || user.id !== id;
+    syncing = (async () => {
+      const got = await sb.from("student_progress").select("*").eq("user_id", id).maybeSingle();
+      if (got.error) throw got.error;
+      if (gone()) return false;
+      const sent = toProgress(state), saved = fromRow(got.data), merged = mergeProgress(base, sent, saved);
+      if (touch || !got.data || !sameProgress(merged, saved)) {
+        const put = await sb.from("student_progress").upsert(toRow(id, merged), { onConflict: "user_id" });
+        if (put.error) throw put.error;
+        if (gone()) return false;
+      }
+      const now = mergeProgress(sent, toProgress(state), merged), changed = !sameProgress(now, toProgress(state));
+      base = merged; Object.assign(state, now); store(); setSyncNote("syncOk");
+      if (changed) quietRender();
+      if (!profile && !touch) loadProfile(); // the page was opened offline
+      return true;
+    })().catch((e) => { console.warn("Progress sync failed:", e && e.message); if (!gone()) { setSyncNote("syncFail"); syncTimer = setTimeout(() => sync(), 30000); } return false; })
+      .then((ok) => { syncing = null; if (ok && syncAgain) queueSync(); return ok; });
+    return syncing;
+  }
+  // Refresh the page after background changes, but never interrupt typing or a quiz in progress.
+  function quietRender() {
+    const el = document.activeElement, typing = el && app.contains(el) && /^(INPUT|SELECT)$/.test(el.tagName);
+    if (!typing && !/^#\/?quizzes\//.test(here)) render();
+  }
+
+  async function loadProfile() {
+    const id = user.id;
+    let r = await sb.from("profiles").select("id, full_name, role").eq("id", id).maybeSingle();
+    if (!r.error && !r.data) r = await sb.from("profiles").insert({ id, full_name: user.name }).select("id, full_name, role").single();
+    if (!user || user.id !== id) return;
+    if (r.error) { console.warn("Profile not loaded:", r.error.message); notice = { key: "profileFail", bad: true }; }
+    else { profile = r.data; state.account = { id, name: profile.full_name }; store(); if (notice && notice.key === "profileFail") say(""); }
+    paintAccount(); quietRender();
+  }
+
+  function becomeGuest() {
+    const id = state.account && state.account.id;
+    if (id && sameProgress(toProgress(state), base)) try { localStorage.removeItem(userKey(id)); } catch (e) {} // keep only unsaved work
+    clearTimeout(syncTimer);
+    user = profile = roster = run = null; rosterNote = rosterFind = ""; setSyncNote("");
+    delete state.account; loadProgress(); store();
+  }
+  function onAuth(event, session) {
+    const u = session && session.user;
+    authReady = true;
+    if (!u) {
+      let token = null;
+      try { token = localStorage.getItem(AUTH_KEY); } catch (e) {}
+      if (event !== "SIGNED_OUT" && token && state.account) setSyncNote("syncFail"); // offline: keep the account's saved copy on screen
+      else if (user || state.account) becomeGuest();
+    } else if (user && user.id === u.id) return;
+    else {
+      if (user || (state.account && state.account.id !== u.id)) becomeGuest();
+      user = { id: u.id, email: u.email || "", name: String((u.user_metadata || {}).full_name || "").slice(0, 80) };
+      if (!state.account) { state.account = { id: u.id, name: user.name }; run = null; loadProgress(); store(); }
+      authEmail = authName = ""; notice = null;
+      loadProfile(); sync(true);
+    }
+    paintAccount(); quietRender();
+    if (u && page === "account" && $("form[data-auth]")) render();
+  }
+  function startAccounts() {
+    const fail = () => { accountsDown = true; if (page === "account" || page === "instructor") quietRender(); };
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"; s.async = true;
+    s.onerror = fail;
+    s.onload = () => {
+      try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { storageKey: AUTH_KEY }, db: { retry: false } }); } catch (e) { return fail(); }
+      sb.auth.onAuthStateChange((event, session) => { setTimeout(() => onAuth(event, session), 0); });
+    };
+    document.head.append(s);
+  }
+  addEventListener("online", () => sync());
+  document.addEventListener("visibilitychange", () => { if (user && (!document.hidden || !sameProgress(toProgress(state), base))) sync(); });
+
+  const AUTH_ERRORS = {
+    invalid_credentials: "errLogin", email_not_confirmed: "errConfirm", user_already_exists: "errExists", email_exists: "errExists",
+    weak_password: "errWeak", email_address_invalid: "errEmail", validation_failed: "errEmail", signup_disabled: "errClosed",
+    email_address_not_authorized: "errMail", over_email_send_rate_limit: "errRate", over_request_rate_limit: "errRate"
+  };
+  function say(key, bad) {
+    notice = key ? { key, bad: !!bad } : null;
+    const el = $("#notice"); if (el) { el.textContent = key ? ui(key) : ""; el.className = "small " + (bad ? "no" : "ok"); }
+  }
+  async function submitAccount(form) {
+    const kind = form.dataset.auth, f = new FormData(form), text = (k) => String(f.get(k) || "").trim(), btn = $("button[type=submit]", form);
+    if (!sb) return say("accountsDown", true);
+    const name = text("name").slice(0, 80);
+    if (kind !== "in" && !name) return say("errName", true);
+    btn.disabled = true; say("");
+    try {
+      if (kind === "name") {
+        const r = await sb.from("profiles").update({ full_name: name }).eq("id", user.id).select("id, full_name, role").single();
+        if (r.error) throw r.error;
+        profile = r.data; state.account.name = name; store(); paintAccount(); $("#who").textContent = name; say("nameSaved");
+      } else {
+        authEmail = text("email"); authName = name;
+        const email = authEmail, password = String(f.get("password"));
+        const r = kind === "in" ? await sb.auth.signInWithPassword({ email, password })
+          : await sb.auth.signUp({ email, password, options: { data: { full_name: name }, ...(/^http/.test(location.protocol) ? { emailRedirectTo: location.origin + location.pathname } : {}) } });
+        if (r.error) throw r.error;
+        if (!r.data.session) { authMode = "in"; notice = { key: "checkEmail" }; render(); } // email confirmation is on
+      }
+    } catch (e) { say(AUTH_ERRORS[e && e.code] || "errOther", true); }
+    btn.disabled = false;
+  }
+  async function signOut(btn) {
+    btn.disabled = true;
+    await sync();
+    if (sb) await sb.auth.signOut({ scope: "local" });
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) {} // also covers signing out while offline
+    if (user || state.account) onAuth("SIGNED_OUT", null);
+    notice = { key: "signedOut" }; authMode = "in"; render(); scrollTo(0, 0);
+  }
+  function mergeGuest() {
+    const g = guestProgress();
+    if (!user || !hasProgress(g)) return;
+    for (const k of Object.keys(g.done)) if (g.done[k]) state.done[k] = true;
+    for (const k of Object.keys(g.scores)) state.scores[k] = Math.max(state.scores[k] || 0, g.scores[k]);
+    if (g.day === state.day) for (const k of Object.keys(g.counts)) state.counts[k] = Math.max(state.counts[k] || 0, g.counts[k]);
+    state.azkarTotal += g.azkarTotal; state.last = state.last || g.last;
+    save();
+    try { localStorage.removeItem(GUEST_KEY); } catch (e) {} // so it can't be added twice
+    notice = { key: "merged" }; render();
+  }
+
+  /* Instructor dashboard data */
+  async function readAll(table, columns, key) {
+    const out = [];
+    for (;;) { // Supabase returns rows in pages
+      const r = await sb.from(table).select(columns).order(key).range(out.length, out.length + 999);
+      if (r.error) throw r.error;
+      if (!r.data.length) return out;
+      out.push(...r.data);
+    }
+  }
+  async function loadRoster() {
+    if (!isInstructor() || rosterNote === "rosterBusy") return;
+    rosterNote = "rosterBusy";
+    const id = user.id;
+    try {
+      const [people, rows] = await Promise.all([readAll("profiles", "id, full_name, role", "id"), readAll("student_progress", "user_id, completed_lessons, quiz_scores, azkar_counts, last_active_at", "user_id")]);
+      if (!user || user.id !== id) return;
+      const byId = new Map(rows.map((r) => [r.user_id, r]));
+      roster = people.filter((p) => p.role !== "instructor").map((p) => {
+        const r = byId.get(p.id), g = fromRow(r), taken = Q.filter((q) => g.scores[q.lessonId] != null);
+        const right = taken.reduce((n, q) => n + Math.min(g.scores[q.lessonId], q.questions.length), 0), total = taken.reduce((n, q) => n + q.questions.length, 0);
+        return { name: p.full_name || "", lessons: L.filter((l) => g.done[l.id]).length, quizzes: taken.length, score: total ? pct(right, total) : null, azkar: g.azkarTotal, seen: (r && Date.parse(r.last_active_at)) || 0 };
+      }).sort((a, b) => a.name.localeCompare(b.name, lang));
+      rosterNote = "";
+    } catch (e) { console.warn("Roster not loaded:", e && e.message); if (user && user.id === id) rosterNote = "rosterFail"; }
+    if (page === "instructor") render();
+  }
+  const foundStudents = () => { const s = rosterFind.trim().toLowerCase(); return (roster || []).filter((r) => r.name.toLowerCase().includes(s)); };
+  const quizSummary = (r) => (r.quizzes ? ui("quizSum", r.quizzes, r.score) : ui("none"));
+  function seenText(ms) {
+    if (!ms) return ui("never");
+    const min = Math.round((Date.now() - ms) / 6e4), rel = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" });
+    if (min < 1) return ui("justNow");
+    if (min < 60) return rel.format(-min, "minute");
+    if (min < 1440) return rel.format(-Math.round(min / 60), "hour");
+    if (min < 10080) return rel.format(-Math.round(min / 1440), "day");
+    return new Intl.DateTimeFormat(locale(), { day: "numeric", month: "short", year: "numeric" }).format(ms);
+  }
+  function exportCsv() {
+    if (!isInstructor() || !roster) return;
+    const cell = (v) => { let s = String(v); if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; // names can't run as spreadsheet formulas
+    const rows = [[ui("colName"), ui("colLessons"), ui("colQuizzes"), ui("colScore"), ui("colAzkar"), ui("colSeen")],
+      ...foundStudents().map((r) => [r.name, r.lessons, r.quizzes, r.score == null ? "" : r.score, r.azkar, r.seen ? new Date(r.seen).toISOString() : ""])];
+    const a = document.createElement("a"); // the leading mark makes Excel read Arabic names correctly
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = "islam-noor-students-" + new Date().toISOString().slice(0, 10) + ".csv";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  /* Account and instructor views */
+  const noticeLine = () => `<p id="notice" role="status" class="small ${notice && notice.bad ? "no" : "ok"}">${notice ? esc(ui(notice.key)) : ""}</p>`;
+  const mergeCard = (home) => (!user || !hasProgress(guestProgress()) || (home && state.mergeLater) ? "" :
+    `<section class="card wide" data-tone="quizzes"><h2>${ui("mergeTitle")}</h2><p class="soft">${ui("mergeText", Object.values(guestProgress().done).filter(Boolean).length)}</p>
+      <div class="row"><button class="btn" type="button" data-act="merge">${ui("mergeBtn")}</button>${home ? `<button class="link" type="button" data-act="later">${ui("notNow")}</button>` : ""}</div></section>`);
+  const joinCard = () => (state.account || state.guest ? "" : `<section class="card wide" data-tone="lessons"><h2>${ui("joinTitle")}</h2><p class="soft">${ui("joinText")}</p>
+      <div class="row"><a class="btn" href="#account">${ui("joinBtn")}</a><button class="btn alt" type="button" data-act="guest">${ui("asGuest")}</button></div></section>`);
+  const field = (name, label, type, extra) => `<label>${ui(label)}<input name="${name}" type="${type}" required ${extra}></label>`;
+
+  function account() {
+    if (!state.account) {
+      const up = authMode === "up", tab = (m, key) => `<button type="button" data-mode="${m}" aria-pressed="${authMode === m}">${ui(key)}</button>`;
+      return `<div class="narrow"><div class="head"><h1>${ui("account")}</h1><p class="soft">${ui("accountText")}</p></div>
+        <div class="chips" role="group" aria-label="${ui("account")}">${tab("in", "signIn")}${tab("up", "signUp")}</div>
+        <form class="card fields" data-auth="${authMode}">
+          ${up ? field("name", "fullName", "text", `maxlength="80" autocomplete="name" value="${esc(authName)}"`) : ""}
+          ${field("email", "email", "email", `dir="ltr" autocomplete="email" value="${esc(authEmail)}"`)}
+          ${field("password", "password", "password", up ? `dir="ltr" minlength="8" autocomplete="new-password" aria-describedby="pw-hint"` : `dir="ltr" autocomplete="current-password"`)}
+          ${up ? `<p class="soft small" id="pw-hint">${ui("pwHint")}</p>` : ""}${accountsDown ? `<p class="small no">${ui("accountsDown")}</p>` : noticeLine()}
+          <button class="btn" type="submit"${accountsDown ? " disabled" : ""}>${ui(up ? "signUp" : "signIn")}</button>
+          ${up ? `<p class="soft small">${ui("privacy")}</p>` : ""}</form>
+        <section class="card" data-tone="azkar"><h2>${ui("guestTitle")}</h2><p class="soft">${ui("guestText")}</p><button class="btn alt" type="button" data-act="guest">${ui("asGuest")}</button></section></div>`;
+    }
+    const n = L.filter((l) => state.done[l.id]).length, taken = Q.filter((q) => state.scores[q.lessonId] != null).length, stat = (key, v) => `<div><dt class="soft small">${ui(key)}</dt><dd class="num">${v}</dd></div>`;
+    return `<div class="narrow"><div class="head"><p class="soft">${ui("signedInAs")}</p><h1 id="who">${esc(shownName() || ui("student"))}</h1>${user ? `<p class="soft small"><bdi dir="ltr">${esc(user.email)}</bdi></p>` : ""}</div>
+      ${mergeCard()}
+      <section class="card" data-tone="lessons"><h2>${ui("progress")}</h2><dl class="stats">${stat("lessons", ui("ofN", n, L.length))}${stat("quizzes", ui("ofN", taken, Q.length))}${stat("colAzkar", state.azkarTotal)}</dl>
+        <p class="soft small" id="sync-note" role="status">${syncNote ? ui(syncNote) : ""}</p></section>
+      ${isInstructor() ? `<section class="card" data-tone="prayer"><h2>${ui("instructor")}</h2><p class="soft">${ui("instructorText")}</p><a class="btn" href="#instructor">${ui("openRoster")}</a></section>` : ""}
+      <form class="card fields" data-auth="name"><h2>${ui("profile")}</h2>${field("name", "displayName", "text", `maxlength="80" autocomplete="name" value="${esc(shownName())}"`)}${noticeLine()}
+        <button class="btn" type="submit"${user ? "" : " disabled"}>${ui("saveName")}</button></form>
+      <p><button class="btn alt" type="button" data-act="out">${ui("signOut")}</button></p></div>`;
+  }
+
+  const rosterRows = () => {
+    const list = foundStudents(), cell = (key, v) => `<td data-label="${esc(ui(key))}">${esc(v)}</td>`;
+    return list.length ? list.map((r) => `<tr><th scope="row"><bdi>${esc(r.name || ui("noName"))}</bdi></th>${cell("colLessons", ui("ofN", r.lessons, L.length))}${cell("colQuizzes", quizSummary(r))}${cell("colAzkar", r.azkar.toLocaleString(locale()))}${cell("colSeen", seenText(r.seen))}</tr>`).join("")
+      : `<tr class="empty"><td colspan="5">${ui(roster.length ? "noMatch" : "noStudents")}</td></tr>`;
+  };
+  function instructor() {
+    const head = `<a class="back" href="#account">${icon("back")} ${ui("account")}</a><div class="head"><h1>${ui("instructor")}</h1>`;
+    if (!isInstructor()) return `${head}<p class="soft">${ui(state.account && !profile && !accountsDown && !notice ? "checking" : "onlyInstructors")}</p></div>`;
+    if (!roster && !rosterNote) setTimeout(loadRoster, 0);
+    return `${head}<p class="soft num" id="roster-count">${roster ? ui("students", foundStudents().length) : ""}</p></div>
+      ${rosterNote === "rosterFail" ? `<p class="no" role="status">${ui("rosterFail")}</p>` : ""}
+      ${roster ? `<div class="tools"><label class="sr" for="find">${ui("search")}</label><input id="find" type="search" placeholder="${ui("search")}" value="${esc(rosterFind)}" autocomplete="off">
+        <button class="btn" type="button" data-act="csv">${ui("exportCsv")}</button></div>
+        <div class="card roster"><table class="num"><thead><tr>${["colName", "colLessons", "colQuizzes", "colAzkar", "colSeen"].map((k) => `<th scope="col">${ui(k)}</th>`).join("")}</tr></thead><tbody id="roster">${rosterRows()}</tbody></table></div>` : rosterNote === "rosterFail" ? "" : `<p class="soft" role="status">${ui("rosterBusy")}</p>`}
+      ${roster || rosterNote === "rosterFail" ? `<p><button class="btn alt" type="button" data-act="reload">${ui("reload")}</button></p>` : ""}`;
+  }
+
+  function accountAction(act, btn) {
+    if (act === "guest") { state.guest = true; store(); if (page === "home") render(); else location.hash = "home"; }
+    else if (act === "merge") mergeGuest();
+    else if (act === "later") { state.mergeLater = true; store(); render(); }
+    else if (act === "out") signOut(btn);
+    else if (act === "csv") exportCsv();
+    else if (act === "reload") { roster = null; rosterNote = ""; render(); }
+  }
+  function paintAccount() {
+    const b = $("#me"), name = shownName();
+    b.innerHTML = state.account ? `<span class="avatar">${esc([...(name || "•")][0].toUpperCase())}</span>` : icon("user");
+    b.setAttribute("aria-label", state.account ? ui("accountOf", name || ui("student")) : ui("account"));
+  }
+
   /* ---------- Routing: #lessons, #lessons?c=Worship, #lessons/id ---------- */
   const NAV = ["home", "lessons", "quizzes", "azkar", "prayer"];
   const dec = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
@@ -615,7 +982,11 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
     const [path, query] = here.replace(/^#\/?/, "").split("?"); // old "#/lessons/id" links still work
     const [a, b] = path.split("/").map(dec);
     page = a || "home";
-    document.documentElement.dataset.tone = NAV.includes(page) ? page : "home";
+    if (/^(access_token|error|error_code)=/.test(page)) { // arriving from a Supabase email link
+      if (page.startsWith("error")) notice = { key: "errLink", bad: true };
+      page = "account";
+    }
+    document.documentElement.dataset.tone = NAV.includes(page) ? page : page === "instructor" ? "prayer" : "home";
     const find = (item, view) => (item ? view(item) : missing());
     if (page === "lessons" && !b) {
       const c = dec((query || "").replace(/^c=/, ""));
@@ -626,7 +997,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
       : page === "lessons" ? (b ? find(lessonOf(b), reader) : lessons())
       : page === "quizzes" ? (b ? find(quizOf(b), quiz) : quizzes())
       : page === "azkar" ? find(b ? Z.find((g) => g.id === b) : Z[0], azkar)
-      : page === "prayer" ? prayer() : missing();
+      : page === "prayer" ? prayer() : page === "account" ? account() : page === "instructor" ? instructor() : missing();
     $$(".topnav a, .tabbar a").forEach((x) => x.getAttribute("href") === "#" + page ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
     document.title = page === "home" ? ui("brand") : $("h1", app).textContent + " | " + ui("brand");
   }
@@ -638,6 +1009,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
   document.addEventListener("click", (e) => { const a = e.target.closest("a[href^='#']"); if (a) clicked = a.getAttribute("href") !== location.hash; }, true);
   addEventListener("hashchange", () => {
     scrolls[here] = scrollY;
+    if (/^#\/?account/.test(here)) notice = null;
     if (run && /^#\/?quizzes\//.test(here)) { // leaving a finished quiz starts it fresh next time
       const q = quizOf(run.id); if (q && run.i >= q.questions.length) run = null;
     }
@@ -653,7 +1025,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
     newDay();
     const z = zikrOf(id), t = z.count || 1, was = zikrDone(z);
     const c = Math.max(0, Math.min(t, was + change));
-    state.counts[id] = c; save();
+    state.counts[id] = c; state.azkarTotal = Math.max(0, state.azkarTotal + c - was); save();
     const card = $$("[data-tap]").find((b) => b.dataset.tap === id);
     card.innerHTML = tapInner(z); card.setAttribute("aria-label", tapLabel(z)); card.classList.toggle("full", c >= t);
     card.nextElementSibling.disabled = !c;
@@ -674,9 +1046,15 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
     } else if (d.tap) setCount(d.tap, 1);
     else if (d.undo) setCount(d.undo, -1);
     else if (d.reset) { Z.find((g) => g.id === d.reset).items.forEach((z) => delete state.counts[z.id]); save(); render(); scrollTo(0, 0); }
+    else if (d.act) accountAction(d.act, b);
+    else if (d.mode) { const f = $("form[data-auth]"); authEmail = f.elements.email.value; if (f.elements.name && f.elements.name.value) authName = f.elements.name.value; authMode = d.mode; notice = null; render(); $("[data-mode][aria-pressed=true]").focus(); }
     else if ("retry" in d) { run = null; render(); scrollTo(0, 0); }
     else if ("locate" in d) locate(b);
     else if ("compass" in d) startCompass();
+  });
+  app.addEventListener("input", (e) => {
+    if (e.target.id !== "find" || !isInstructor()) return;
+    rosterFind = e.target.value; $("#roster").innerHTML = rosterRows(); $("#roster-count").textContent = ui("students", foundStudents().length);
   });
   app.addEventListener("change", (e) => {
     const k = e.target.dataset.set;
@@ -688,6 +1066,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
   });
   app.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (e.target.dataset.auth) { submitAccount(e.target); return; }
     if (!run || run.pick == null) return;
     const q = quizOf(run.id);
     if (!run.checked) { run.checked = true; run.picks[run.i] = run.pick; }
@@ -746,7 +1125,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
   $("#lang").addEventListener("click", () => {
     lang = state.lang = lang === "ar" ? "en" : "ar"; save();
     const y = scrollY;
-    paintLang(); paintTheme(); paintPill(); render(); scrollTo(0, y);
+    paintLang(); paintTheme(); paintPill(); paintAccount(); render(); scrollTo(0, y);
   });
   const themeBtn = $("#theme");
   function paintTheme() {
@@ -759,7 +1138,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
     save(); paintTheme();
   });
   function paintPill() {
-    $("#pill").innerHTML = icon("prayer") + (next ? `<span>${nameOf(next.name)} <bdi>${timeAt(next.at, next.p)}</bdi></span><span class="long soft">${ui("qibla")}</span>` : `<span>${ui("prayerTimes")}</span>`);
+    $("#pill").innerHTML = icon("prayer") + (next ? `<span><span class="pname">${nameOf(next.name)}</span> <bdi>${timeAt(next.at, next.p)}</bdi></span><span class="long soft">${ui("qibla")}</span>` : `<span>${ui("prayerTimes")}</span>`);
   }
   function refreshPrayer() { next = findNext(Date.now()); paintPill(); if (page === "home" || page === "prayer") render(); }
   function tick() {
@@ -771,7 +1150,7 @@ select{width:100%;min-height:2.9rem;padding:.5rem .7rem;border:1px solid var(--l
   setInterval(tick, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 
-  paintLang(); paintTheme(); paintPill(); render();
+  paintLang(); paintTheme(); paintPill(); paintAccount(); render(); startAccounts();
 })();
 </script>
 </body>
