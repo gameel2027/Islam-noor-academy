@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Islam Noor Academy: short lessons, quizzes, daily azkar, prayer times and qibla.">
 <title>Islam Noor Academy</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#065f46">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Islam Noor">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>
 // Apply the saved theme and language before the page paints. Without a saved choice, follow the device.
 (function () {
@@ -50,7 +58,7 @@ svg.i{width:1.4rem;height:1.4rem;flex:none;fill:none;stroke:currentColor;stroke-
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* Header and navigation */
-.top{position:sticky;top:0;z-index:5;background:var(--field);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;padding-top:env(safe-area-inset-top);z-index:5;background:var(--field);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:.6rem;min-height:4rem}
 .brand{display:flex;align-items:center;gap:.6rem;margin-inline-end:auto;color:var(--ink);font-weight:600;line-height:1.2;text-decoration:none}
 .brand svg{width:2rem;flex:none;color:var(--c-home)}
@@ -335,6 +343,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
       resetSent: "If this email has an account, a reset link is on its way. Check your spam folder too.", errWait: "A link was requested a moment ago. Wait for the countdown, then try again.",
       newPwTitle: "Set new password", newPw: "New password", confirmPw: "Confirm new password", savePw: "Save new password", cancelReset: "Cancel and sign out", checkingLink: "Checking your link…",
       pwSaved: "Your new password is saved. You are signed in.", errMatch: "The two passwords don't match.", errSame: "Choose a password different from your old one.",
+      installTitle: "Install the app", installText: "Open Islam Noor from your home screen, even without a connection.", installBtn: "Install app",
+      installIos: "On iPhone or iPad: open this page in Safari, tap Share, then choose “Add to Home Screen”. Sign in again inside the app to see your account progress.",
       signedInAs: "Signed in as", student: "Student", profile: "Profile", displayName: "Display name", saveName: "Save name", nameSaved: "Name saved.", signedOut: "You are signed out.",
       mergeTitle: "Guest progress found", mergeText: (n) => `This browser has progress saved as a guest, with ${n} completed lesson${n === 1 ? "" : "s"}. If it's yours, add it to your account.`, mergeBtn: "Merge guest progress into my account", merged: "Guest progress added to your account.", notNow: "Not now",
       syncBusy: "Saving to your account…", syncOk: "Saved to your account.", syncFail: "Saved on this device. We'll save it to your account when the connection works again.",
@@ -387,6 +397,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
       resetSent: "إن كان لهذا البريد حساب فسيصلك رابط إعادة التعيين قريبًا. تحقق أيضًا من مجلد الرسائل غير المرغوب فيها.", errWait: "طُلب رابط قبل قليل. انتظر انتهاء العد ثم حاول مرة أخرى.",
       newPwTitle: "تعيين كلمة مرور جديدة", newPw: "كلمة المرور الجديدة", confirmPw: "تأكيد كلمة المرور الجديدة", savePw: "حفظ كلمة المرور الجديدة", cancelReset: "إلغاء وتسجيل الخروج", checkingLink: "جارٍ التحقق من الرابط…",
       pwSaved: "تم حفظ كلمة المرور الجديدة، وأنت مسجّل الدخول الآن.", errMatch: "كلمتا المرور غير متطابقتين.", errSame: "اختر كلمة مرور مختلفة عن القديمة.",
+      installTitle: "تثبيت التطبيق", installText: "افتح إسلام نور من الشاشة الرئيسية، حتى دون اتصال بالإنترنت.", installBtn: "تثبيت التطبيق",
+      installIos: "على آيفون أو آيباد: افتح هذه الصفحة في متصفح سفاري، واضغط زر المشاركة، ثم اختر «إضافة إلى الشاشة الرئيسية». وسجّل الدخول مرة أخرى داخل التطبيق لترى تقدم حسابك.",
       signedInAs: "تم الدخول باسم", student: "طالب", profile: "الملف الشخصي", displayName: "الاسم الظاهر", saveName: "حفظ الاسم", nameSaved: "تم حفظ الاسم.", signedOut: "تم تسجيل خروجك.",
       mergeTitle: "يوجد تقدم محفوظ كزائر", mergeText: (n) => `في هذا المتصفح تقدم محفوظ كزائر، وعدد الدروس المكتملة فيه: ${n}. إن كان لك فأضفه إلى حسابك.`, mergeBtn: "دمج تقدم الزائر في حسابي", merged: "أُضيف تقدم الزائر إلى حسابك.", notNow: "ليس الآن",
       syncBusy: "جارٍ الحفظ في حسابك…", syncOk: "تم الحفظ في حسابك.", syncFail: "تم الحفظ على هذا الجهاز، وسنحفظه في حسابك عند عودة الاتصال.",
@@ -864,7 +876,10 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
     };
     document.head.append(s);
   }
-  addEventListener("online", () => sync());
+  addEventListener("online", () => {
+    if (!sb && accountsDown) { accountsDown = false; startAccounts(); } // the app was opened offline
+    else sync();
+  });
   document.addEventListener("visibilitychange", () => { if (user && (!document.hidden || !sameProgress(toProgress(state), base))) sync(); });
 
   const AUTH_ERRORS = {
@@ -1007,6 +1022,21 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
   const mergeCard = (home) => (!user || !hasProgress(guestProgress()) || (home && state.mergeLater) ? "" :
     `<section class="card wide" data-tone="quizzes"><h2>${ui("mergeTitle")}</h2><p class="soft">${ui("mergeText", Object.values(guestProgress().done).filter(Boolean).length)}</p>
       <div class="row"><button class="btn" type="button" data-act="merge">${ui("mergeBtn")}</button>${home ? `<button class="link" type="button" data-act="later">${ui("notNow")}</button>` : ""}</div></section>`);
+  /* Installing as an app */
+  let installPrompt = null; // offered by Chrome, Edge and Android browsers
+  const installed = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const refreshInstall = () => { if (page === "account") quietRender(); };
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; refreshInstall(); });
+  addEventListener("appinstalled", () => { installPrompt = null; refreshInstall(); });
+  const installCard = () => (installed() || !(installPrompt || isIos) ? "" : `<section class="card" data-tone="prayer"><h2>${ui("installTitle")}</h2><p class="soft">${ui("installText")}</p>
+      ${installPrompt ? `<button class="btn" type="button" data-act="install">${ui("installBtn")}</button>` : `<p>${ui("installIos")}</p>`}</section>`);
+  async function install() {
+    const offer = installPrompt; if (!offer) return;
+    installPrompt = null; // a browser lets each offer be used once
+    try { await offer.prompt(); await offer.userChoice; } catch (e) {}
+    refreshInstall();
+  }
   const joinCard = () => (state.account || state.guest ? "" : `<section class="card wide" data-tone="lessons"><h2>${ui("joinTitle")}</h2><p class="soft">${ui("joinText")}</p>
       <div class="row"><a class="btn" href="#account">${ui("joinBtn")}</a><button class="btn alt" type="button" data-act="guest">${ui("asGuest")}</button></div></section>`);
   const field = (name, label, type, extra) => `<label>${ui(label)}<input name="${name}" type="${type}" required ${extra}></label>`;
@@ -1036,7 +1066,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
           <button class="btn" type="submit"${accountsDown ? " disabled" : ""}>${ui(up ? "signUp" : "signIn")}</button>
           ${up ? "" : `<button class="link" type="button" data-mode="forgot">${ui("forgot")}</button>`}
           ${up ? `<p class="soft small">${ui("privacy")}</p>` : ""}</form>
-        <section class="card" data-tone="azkar"><h2>${ui("guestTitle")}</h2><p class="soft">${ui("guestText")}</p><button class="btn alt" type="button" data-act="guest">${ui("asGuest")}</button></section></div>`;
+        <section class="card" data-tone="azkar"><h2>${ui("guestTitle")}</h2><p class="soft">${ui("guestText")}</p><button class="btn alt" type="button" data-act="guest">${ui("asGuest")}</button></section>${installCard()}</div>`;
     }
     const n = L.filter((l) => state.done[l.id]).length, taken = Q.filter((q) => state.scores[q.lessonId] != null).length, stat = (key, v) => `<div><dt class="soft small">${ui(key)}</dt><dd class="num">${v}</dd></div>`;
     return `<div class="narrow"><div class="head"><p class="soft">${ui("signedInAs")}</p><h1 id="who">${esc(shownName() || ui("student"))}</h1>${user ? `<p class="soft small"><bdi dir="ltr">${esc(user.email)}</bdi></p>` : ""}</div>
@@ -1046,6 +1076,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
       ${isInstructor() ? `<section class="card" data-tone="prayer"><h2>${ui("instructor")}</h2><p class="soft">${ui("instructorText")}</p><a class="btn" href="#instructor">${ui("openRoster")}</a></section>` : ""}
       <form class="card fields" data-auth="name"><h2>${ui("profile")}</h2>${field("name", "displayName", "text", `maxlength="80" autocomplete="name" value="${esc(shownName())}"`)}${notice && notice.key === "pwSaved" ? `<p id="notice" role="status"></p>` : noticeLine()}
         <button class="btn" type="submit"${user ? "" : " disabled"}>${ui("saveName")}</button></form>
+      ${installCard()}
       <p><button class="btn alt" type="button" data-act="out">${ui("signOut")}</button></p></div>`;
   }
 
@@ -1072,6 +1103,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
     else if (act === "later") { state.mergeLater = true; store(); render(); }
     else if (act === "out") signOut(btn);
     else if (act === "csv") exportCsv();
+    else if (act === "install") install();
     else if (act === "reload") { roster = null; rosterNote = ""; render(); }
   }
   function paintAccount() {
@@ -1265,6 +1297,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 
   paintLang(); paintTheme(); paintPill(); paintAccount(); render(); startAccounts();
+  if ("serviceWorker" in navigator && window.isSecureContext)
+    navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Offline use is not available:", e.message));
 })();
 </script>
 </body>
