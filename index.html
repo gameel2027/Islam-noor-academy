@@ -94,6 +94,8 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem calc(6rem + env(saf
 .star{width:2.75rem;height:2.75rem;flex:none;fill:var(--tint);color:var(--accent)}
 .star text{fill:currentColor;font-size:13px;font-weight:600;text-anchor:middle}
 .star.on{fill:var(--good);color:var(--panel)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.new{flex:none;padding:.2rem .7rem;border-radius:99px;background:var(--accent);color:var(--on);font-size:.78rem;font-weight:600;line-height:1.5}
 .list{list-style:none;margin:.75rem 0 0;padding:0}
 .list li+li{border-top:1px solid var(--line)}
 .list a{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.25rem;padding:.6rem 0;color:inherit;text-decoration:none}
@@ -296,7 +298,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
     en: {
       brand: "Islam Noor Academy", mainNav: "Main", lessonNav: "Lessons", azkarNav: "Azkar categories", filterNav: "Filter by category",
       footer: "For questions about your own situation, ask a qualified scholar. Guest progress and your location stay in this browser. Account progress is saved online, where your instructor can see it.",
-      home: "Home", lessons: "Lessons", quizzes: "Quizzes", azkar: "Azkar", prayer: "Prayer & Qibla", qibla: "Qibla", prayerTimes: "Prayer times",
+      isNew: "New", home: "Home", lessons: "Lessons", quizzes: "Quizzes", azkar: "Azkar", prayer: "Prayer & Qibla", qibla: "Qibla", prayerTimes: "Prayer times",
       toLight: "Switch to light mode", toDark: "Switch to dark mode", general: "General", quiz: "Quiz",
       notFound: "Page not found", notFoundText: "This page may have moved.", goHome: "Go to home",
       nextPrayer: "Next prayer", nextIs: (p) => "Next prayer: " + p, polar: "The sun does not rise or set normally at this location today. Please follow your local mosque.",
@@ -348,7 +350,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
     ar: {
       brand: "أكاديمية إسلام نور", mainNav: "القائمة الرئيسية", lessonNav: "التنقل بين الدروس", azkarNav: "أقسام الأذكار", filterNav: "تصفية حسب القسم",
       footer: "للأسئلة المتعلقة بحالتك الخاصة، اسأل عالمًا مؤهلًا. يبقى تقدم الزائر وموقعك في هذا المتصفح. أما تقدم الحساب فيُحفظ عبر الإنترنت ويمكن لمعلمك الاطلاع عليه.",
-      home: "الرئيسية", lessons: "الدروس", quizzes: "الاختبارات", azkar: "الأذكار", prayer: "الصلاة والقبلة", qibla: "القبلة", prayerTimes: "مواقيت الصلاة",
+      isNew: "جديد", home: "الرئيسية", lessons: "الدروس", quizzes: "الاختبارات", azkar: "الأذكار", prayer: "الصلاة والقبلة", qibla: "القبلة", prayerTimes: "مواقيت الصلاة",
       toLight: "التبديل إلى الوضع الفاتح", toDark: "التبديل إلى الوضع الداكن", general: "عام", quiz: "اختبار",
       notFound: "الصفحة غير موجودة", notFoundText: "ربما نُقلت هذه الصفحة.", goHome: "العودة إلى الرئيسية",
       nextPrayer: "الصلاة القادمة", nextIs: (p) => "الصلاة القادمة: " + p, polar: "لا تشرق الشمس أو لا تغرب بصورة معتادة في هذا الموقع اليوم. اتبع المسجد القريب منك.",
@@ -429,6 +431,35 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
   };
   const icon = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
   const star = (n, on) => `<svg class="star${on ? " on" : ""}" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 7h26v26H7z"/><path d="M7 7h26v26H7z" transform="rotate(45 20 20)"/><text x="20" y="24.5">${on ? "✓" : n}</text></svg>`;
+
+  /* ---------- Newest first and "New" badges ---------- */
+  // Optional fields on any lesson, quiz or zikr: dateAdded (or addedAt): "2027-01-02", isNew: true or false.
+  const NEW_DAYS = 14;
+  const AZKAR_NEWEST_FIRST = true; // false keeps azkar in the order written in data/azkar.js
+  function dateOf(x) {
+    const t = Date.parse((x && (x.dateAdded || x.addedAt)) || "");
+    return isNaN(t) || t > Date.now() + 864e5 ? null : t; // unreadable or future dates are ignored
+  }
+  // A quiz without a date of its own uses its lesson's date.
+  const quizDate = (q) => { const d = dateOf(q); return d == null ? dateOf(lessonOf(q.lessonId)) : d; };
+  // Dated items first, latest at the top, then undated ones from the end of the file upwards.
+  // An undated item marked isNew: true goes above them all. Once you start using dates, give every new item one.
+  function newestFirst(list, date = dateOf) {
+    return list.map((x, i) => { const d = date(x); return { x, i, at: d != null ? d : x.isNew === true ? Infinity : -Infinity }; })
+      .sort((a, b) => (a.at === b.at ? b.i - a.i : b.at > a.at ? 1 : -1)).map((e) => e.x);
+  }
+  // `list` is the whole tab: when nothing in it has a date, its latest item is the new one.
+  function isRecent(x, list, date = dateOf) {
+    if (typeof x.isNew === "boolean") return x.isNew;
+    const d = date(x);
+    if (d != null) return (Date.now() - d) / 864e5 < NEW_DAYS + 1;
+    return x === list[list.length - 1] && list.every((y) => date(y) == null);
+  }
+  // What has been opened is remembered on this device, separately for the guest and each account.
+  const seenList = () => { const who = state.account ? state.account.id : "guest"; state.seen = obj(state.seen); return state.seen[who] || (state.seen[who] = []); };
+  const markSeen = (key) => { const seen = seenList(); if (!seen.includes(key)) { seen.push(key); store(); } };
+  const newBadge = (key, recent, tried) => (recent && !tried && !seenList().includes(key) ? ` <span class="new">${ui("isNew")}</span>` : "");
+
   const zikrDone = (z) => Math.min(state.counts[z.id] || 0, z.count || 1);
   const groupDone = (g) => g.items.filter((z) => zikrDone(z) >= (z.count || 1)).length;
 
@@ -595,8 +626,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
     const chip = (c, name, n) => `<button type="button" data-cat="${esc(c)}" data-tone="${c ? tone(c) : "lessons"}" aria-pressed="${filter === c}">${esc(name)} <span class="num">${n}</span></button>`;
     return `<div class="head"><h1>${ui("lessons")}</h1><p class="soft">${ui("lessonsText")}</p></div>
       <div class="chips" role="group" aria-label="${ui("filterNav")}">${chip("", ui("all"), L.length)}${cats.map((c) => chip(c, catName(c), L.filter((l) => cat(l) === c).length)).join("")}</div>${L.length ? "" : `<p class="soft">${ui("noLessons")}</p>`}
-      <ul class="grid">${L.map((l, i) => (filter && cat(l) !== filter ? "" : `<li><a class="card" data-tone="${tone(cat(l))}" href="#lessons/${enc(l.id)}">
-        ${star(i + 1, state.done[l.id])}<h2>${tx(l.title)}</h2><p class="soft">${tx(l.summary)}</p>
+      <ul class="grid">${newestFirst(L).map((l) => (filter && cat(l) !== filter ? "" : `<li><a class="card" data-tone="${tone(cat(l))}" href="#lessons/${enc(l.id)}">
+        <span class="card-top">${star(L.indexOf(l) + 1, state.done[l.id])}${newBadge("lesson:" + l.id, isRecent(l, L), state.done[l.id])}</span><h2>${tx(l.title)}</h2><p class="soft">${tx(l.summary)}</p>
         <span class="foot small"><span class="soft">${esc(catName(cat(l)))}</span>${state.done[l.id] ? `<span class="ok">${ui("completed")}</span>` : l.minutes ? `<span class="soft num">${esc(ui("min", l.minutes))}</span>` : ""}</span></a></li>`)).join("")}</ul>`;
   }
 
@@ -607,6 +638,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
   }
 
   function reader(l) {
+    markSeen("lesson:" + l.id);
     if (state.last !== l.id) { state.last = l.id; save(); }
     const i = L.indexOf(l), prev = L[i - 1], nxt = L[i + 1], vid = videoId(l.video), done = state.done[l.id];
     const items = (a) => a.map((x) => `<li>${tx(x)}</li>`).join("");
@@ -623,14 +655,15 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
 
   function quizzes() {
     return `<div class="head"><h1>${ui("quizzes")}</h1><p class="soft">${ui("quizzesText")}</p></div>${Q.length ? "" : `<p class="soft">${ui("noQuizzes")}</p>`}
-      <ul class="grid">${Q.map((q) => {
+      <ul class="grid">${newestFirst(Q, quizDate).map((q) => {
         const n = q.questions.length, best = state.scores[q.lessonId];
-        return `<li><a class="card" href="#quizzes/${enc(q.lessonId)}"><h2>${esc(quizTitle(q))}</h2><p class="soft num">${ui("questions", n)}</p>
+        return `<li><a class="card" href="#quizzes/${enc(q.lessonId)}"><span class="card-top"><h2>${esc(quizTitle(q))}</h2>${newBadge("quiz:" + q.lessonId, isRecent(q, Q, quizDate), best != null)}</span><p class="soft num">${ui("questions", n)}</p>
           <span class="foot small num">${best == null ? `<span class="soft">${ui("notTaken")}</span>` : `<span class="${best >= n ? "ok" : "soft"}">${ui("best", best, n)}</span>`}</span></a></li>`;
       }).join("")}</ul>`;
   }
 
   function quiz(q) {
+    markSeen("quiz:" + q.lessonId);
     if (!run || run.id !== q.lessonId) run = { id: q.lessonId, i: 0, picks: [], pick: null, checked: false };
     const n = q.questions.length, back = `<a class="back" href="#quizzes">${icon("back")} ${ui("allQuizzes")}</a>`;
     if (run.i >= n) {
@@ -667,7 +700,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
     return `<div class="head"><h1>${ui("azkarTitle")}</h1><p class="soft">${ui("azkarText")}</p></div>
       <nav class="chips" aria-label="${ui("azkarNav")}">${Z.map((x) => `<a href="#azkar/${enc(x.id)}"${x === g ? ' aria-current="page"' : ""}>${tx(x.title)}</a>`).join("")}</nav>
       <div id="group-bar">${groupBar(g)}</div>
-      <div class="zikrs">${g.items.map((z) => `<section class="card zikr"><div class="text"><h2>${tx(z.title)}</h2><p class="ar" lang="ar" dir="rtl">${esc(z.ar)}</p>${lang === "en" && z.en ? `<p>${esc(z.en)}</p>` : ""}<p class="soft small">${tx(z.source)}</p></div>
+      <div class="zikrs">${(AZKAR_NEWEST_FIRST ? newestFirst(g.items) : g.items).map((z) => `<section class="card zikr"><div class="text"><span class="card-top"><h2>${tx(z.title)}</h2>${newBadge("zikr:" + z.id, isRecent(z, g.items), zikrDone(z) >= (z.count || 1))}</span><p class="ar" lang="ar" dir="rtl">${esc(z.ar)}</p>${lang === "en" && z.en ? `<p>${esc(z.en)}</p>` : ""}<p class="soft small">${tx(z.source)}</p></div>
         <div class="tap-area"><button class="tap${zikrDone(z) >= (z.count || 1) ? " full" : ""}" type="button" data-tap="${esc(z.id)}" aria-label="${esc(tapLabel(z))}">${tapInner(z)}</button>
         <button class="link" type="button" data-undo="${esc(z.id)}" aria-label="${esc(ui("undoFor", tField(z.title)))}"${zikrDone(z) ? "" : " disabled"}>${ui("undo")}</button></div></section>`).join("")}</div>
       <p style="margin-top:1.5rem"><button class="btn alt" type="button" data-reset="${esc(g.id)}">${ui("reset")}</button></p>`;
@@ -1107,6 +1140,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
     const card = $$("[data-tap]").find((b) => b.dataset.tap === id);
     card.innerHTML = tapInner(z); card.setAttribute("aria-label", tapLabel(z)); card.classList.toggle("full", c >= t);
     card.nextElementSibling.disabled = !c;
+    markSeen("zikr:" + id);
+    const badge = $(".new", card.closest(".zikr")); if (badge) badge.remove();
     if (c === t && was < t && navigator.vibrate) navigator.vibrate(40);
     $("#group-bar").innerHTML = groupBar(Z.find((g) => g.items.includes(z)));
   }
