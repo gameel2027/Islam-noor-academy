@@ -294,5 +294,62 @@ window.QUIZZES = [
       answer: 0,
       why: { en: "Even this small sound of annoyance is forbidden.", ar: "نُهي حتى عن هذه الكلمة اليسيرة الدالة على الضجر." }
     }
+  ]},
+  { lessonId: "niyyah", questions: [
+    {
+      q: { en: "What is niyyah?", ar: "ما هي النية؟" },
+      options: [
+        { en: "A loud announcement", ar: "إعلان بصوت عالٍ" },
+        { en: "A type of charity", ar: "نوع من الصدقة" },
+        { en: "A sincere intention in the heart", ar: "قصد صادق في القلب" },
+        { en: "A time of prayer", ar: "وقت من أوقات الصلاة" }
+      ],
+      answer: 2,
+      why: { en: "Niyyah is a sincere intention in the heart to do an act for Allah.", ar: "النية قصد صادق في القلب لأداء العمل لله." }
+    },
+    {
+      q: { en: "Where is the place of niyyah?", ar: "أين محل النية؟" },
+      options: [
+        { en: "The heart", ar: "القلب" },
+        { en: "The tongue", ar: "اللسان" },
+        { en: "The hands", ar: "اليدان" },
+        { en: "The eyes", ar: "العينان" }
+      ],
+      answer: 0,
+      why: { en: "Intention belongs in the heart.", ar: "محل النية القلب." }
+    },
+    {
+      q: { en: "Do you need to repeat your intention loudly before praying?", ar: "هل تحتاج إلى تكرار النية بصوت عالٍ قبل الصلاة؟" },
+      options: [
+        { en: "Yes, three times", ar: "نعم، ثلاث مرات" },
+        { en: "Yes, once", ar: "نعم، مرة واحدة" },
+        { en: "Only at Fajr", ar: "في الفجر فقط" },
+        { en: "No, the intention in the heart is enough", ar: "لا، تكفي نية القلب" }
+      ],
+      answer: 3,
+      why: { en: "You do not need to say it out loud.", ar: "لا يلزم أن تجهر بها." }
+    },
+    {
+      q: { en: "For whom should an act of worship be intended?", ar: "لمن تكون نية العبادة؟" },
+      options: [
+        { en: "For people's praise", ar: "لمدح الناس" },
+        { en: "For Allah", ar: "لله" },
+        { en: "For a reward from friends", ar: "لمكافأة من الأصدقاء" },
+        { en: "For no one", ar: "لا لأحد" }
+      ],
+      answer: 1,
+      why: { en: "A sincere intention is for Allah.", ar: "النية الصادقة تكون لله." }
+    },
+    {
+      q: { en: "What does the hadith in this lesson teach?", ar: "ماذا يعلّمنا الحديث في هذا الدرس؟" },
+      options: [
+        { en: "Actions are only by their number", ar: "الأعمال بعددها" },
+        { en: "Actions are only by wealth", ar: "الأعمال بالمال" },
+        { en: "Actions are only by intentions", ar: "الأعمال بالنيات" },
+        { en: "Actions are only by strength", ar: "الأعمال بالقوة" }
+      ],
+      answer: 2,
+      why: { en: "This is the opening of the hadith in Bukhari 1 and Muslim 1907.", ar: "هذا أول الحديث في البخاري 1 ومسلم 1907." }
+    }
   ]}
 ];

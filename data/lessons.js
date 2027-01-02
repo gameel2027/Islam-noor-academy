@@ -279,5 +279,28 @@ window.LESSONS = [
           ar: "أحبّ لأخيك ما تحب لنفسك (صحيح البخاري 13)." }
       ]}
     ]
+  },
+  {
+    id: "niyyah", category: { en: "Fiqh", ar: "الفقه" }, minutes: 2,
+    title: { en: "Intention Before Worship (Niyyah)", ar: "النية قبل العبادة" },
+    summary: { en: "What niyyah is, and why it belongs in the heart.", ar: "ما هي النية، ولماذا محلها القلب." },
+    quote: {
+      ar: "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ",
+      en: "Actions are only by intentions.",
+      source: { en: "Sahih al-Bukhari 1, Sahih Muslim 1907 (opening of the hadith)", ar: "صحيح البخاري 1، صحيح مسلم 1907 (أول الحديث)" }
+    },
+    sections: [
+      { heading: { en: "What niyyah is", ar: "ما هي النية" }, text: {
+        en: "Niyyah is a sincere intention in the heart to do an act for Allah.",
+        ar: "النية قصد صادق في القلب لأداء العمل لله." } },
+      { heading: { en: "When to make it", ar: "متى تنوي" }, list: [
+        { en: "Before prayer: know in your heart which prayer you are about to pray, and that it is for Allah.", ar: "قبل الصلاة: اعلم بقلبك أي صلاة ستصلي، وأنها لله." },
+        { en: "Before wudu: intend to purify yourself for worship.", ar: "قبل الوضوء: اقصد التطهر للعبادة." },
+        { en: "Before seeking knowledge: intend to learn for the sake of Allah.", ar: "قبل طلب العلم: اقصد أن تتعلم لوجه الله." }
+      ]},
+      { heading: { en: "Do I need to say it out loud?", ar: "هل يلزم أن أجهر بها؟" }, text: {
+        en: "No. The place of intention is the heart, so you do not need to repeat it loudly. Being aware of what you are doing, and doing it for Allah, is enough.",
+        ar: "لا. محل النية القلب، فلا تحتاج إلى تكرارها بصوت عالٍ. ويكفي أن تدرك ما تفعله وأن تفعله لله." } }
+    ]
   }
 ];
