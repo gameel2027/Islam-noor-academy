@@ -1,0 +1,7 @@
+# Database setup script: run it in the Supabase SQL Editor, keep it out of the repository
+supabase-setup.sql
+
+# Temporary and system files
+*.tmp
+*.log
+.DS_Store

@@ -1,0 +1,29 @@
+name: Guard SQL
+
+# Fails any pull request that adds, edits, renames or deletes supabase-setup.sql.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  guard-sql:
+    name: supabase-setup.sql is untouched
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the pull request's merge commit and its parents
+          persist-credentials: false
+      - name: Check changed files
+        run: |
+          # HEAD^1 is the target branch, so this lists exactly what the pull request changes.
+          changed=$(git diff --no-renames --name-only HEAD^1 HEAD -- ':(top,icase,glob)**/supabase-setup.sql')
+          if [ -n "$changed" ]; then
+            echo "::error::This pull request changes supabase-setup.sql. Remove it from the pull request, then push again."
+            echo "$changed"
+            exit 1
+          fi
+          echo "supabase-setup.sql is not changed."
