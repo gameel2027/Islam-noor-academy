@@ -2,10 +2,10 @@
 // Online, the newest files are always used. The saved copies are only a fallback.
 // Edits to index.html and data/*.js appear without changing anything here.
 // Raise VERSION when you add or remove a file in SHELL.
-const VERSION = "v1";
+const VERSION = "v2";
 const PREFIX = "ina-shell-"; // other sites on the same github.io address keep their own caches
 const CACHE = PREFIX + VERSION;
-const SHELL = ["./", "index.html", "manifest.json", "data/lessons.js", "data/quizzes.js", "data/azkar.js",
+const SHELL = ["./", "index.html", "manifest.json", "data/lessons.js", "data/quizzes.js", "data/azkar.js", "data/community.js",
   "icons/icon-192.png", "icons/apple-touch-icon.png"];
 const SHELL_URLS = new Set(SHELL.map((path) => new URL(path, self.registration.scope).href));
 const WAIT_MS = 5000; // on a very slow connection, use the saved copy after this long
