@@ -177,6 +177,7 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem calc(6rem + env(saf
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:0}.stats dd{margin:0;font-size:1.25rem;font-weight:600}
 .avatar{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--c-home);color:var(--on);font-weight:600;font-size:.95rem}
 #me{text-decoration:none}
+.narrow .back{justify-self:start;margin-bottom:0;padding-inline-start:0;font-size:1rem}
 .tools{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem}.tools input{flex:1 1 14rem}
 .roster{padding:.4rem 1.1rem;margin-bottom:1rem}
 .roster table{width:100%;border-collapse:collapse}
@@ -328,13 +329,17 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
       fullName: "Full name", email: "Email", password: "Password", pwHint: "Use at least 8 characters.", privacy: "Your instructor can see your name, progress and when you were last active.",
       guestTitle: "No account needed", guestText: "Use everything as a guest. Your progress stays in this browser only.", asGuest: "Continue as guest",
       joinTitle: "Save your progress", joinText: "Create a free account to keep your lessons, quizzes and azkar on all your devices.", joinBtn: "Sign in or create account",
+      forgot: "Forgot password?", backToSignIn: "Back to sign in", resetTitle: "Reset your password", resetText: "Enter your account email and we'll send you a link to set a new password.", sendReset: "Send reset link", resendIn: (s) => `Send again in ${s} s`,
+      resetSent: "If this email has an account, a reset link is on its way. Check your spam folder too.", errWait: "A link was requested a moment ago. Wait for the countdown, then try again.",
+      newPwTitle: "Set new password", newPw: "New password", confirmPw: "Confirm new password", savePw: "Save new password", cancelReset: "Cancel and sign out", checkingLink: "Checking your link…",
+      pwSaved: "Your new password is saved. You are signed in.", errMatch: "The two passwords don't match.", errSame: "Choose a password different from your old one.",
       signedInAs: "Signed in as", student: "Student", profile: "Profile", displayName: "Display name", saveName: "Save name", nameSaved: "Name saved.", signedOut: "You are signed out.",
       mergeTitle: "Guest progress found", mergeText: (n) => `This browser has progress saved as a guest, with ${n} completed lesson${n === 1 ? "" : "s"}. If it's yours, add it to your account.`, mergeBtn: "Merge guest progress into my account", merged: "Guest progress added to your account.", notNow: "Not now",
       syncBusy: "Saving to your account…", syncOk: "Saved to your account.", syncFail: "Saved on this device. We'll save it to your account when the connection works again.",
       accountsDown: "Accounts can't be reached right now. You can continue as a guest.", profileFail: "Your profile couldn't be loaded. Reload the page to try again.",
       checkEmail: "Almost done. Open the link we sent to your email, then sign in. If you already have an account, sign in with its password.", errLogin: "The email or password is incorrect.", errConfirm: "Open the confirmation link in your email first, then sign in.",
       errExists: "This email already has an account. Sign in instead.", errWeak: "Choose a stronger password with at least 8 characters.", errEmail: "Check the email address and try again.", errClosed: "New accounts are closed at the moment.",
-      errRate: "Too many attempts. Wait a few minutes and try again.", errMail: "The confirmation email couldn't be sent. Please tell your instructor.", errName: "Enter your name.", errLink: "This email link has expired or was already used. Sign in, or create the account again.", errOther: "Something went wrong. Check your connection and try again.",
+      errRate: "Too many attempts. Wait a few minutes and try again.", errMail: "The email couldn't be sent. Please tell your instructor.", errName: "Enter your name.", errLink: "This email link has expired or was already used. Sign in, or ask for a new link.", errOther: "Something went wrong. Check your connection and try again.",
       instructor: "Instructor dashboard", instructorText: "See every student's progress.", openRoster: "Open dashboard", onlyInstructors: "This page is for instructors only.", checking: "Checking your account…",
       search: "Search by name", exportCsv: "Export CSV", reload: "Refresh list", students: (n) => n + (n === 1 ? " student" : " students"), rosterBusy: "Loading students…", rosterFail: "The student list couldn't be loaded. Try again.", noMatch: "No student matches this search.", noStudents: "No students have signed up yet.",
       colName: "Name", colLessons: "Lessons completed", colQuizzes: "Quizzes", colScore: "Quiz score %", colAzkar: "Azkar total", colSeen: "Last active", quizSum: (n, p) => `${n} taken, ${p}%`, none: "None yet", never: "Not yet", justNow: "Just now", noName: "No name",
@@ -376,13 +381,17 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
       fullName: "الاسم الكامل", email: "البريد الإلكتروني", password: "كلمة المرور", pwHint: "استخدم 8 أحرف على الأقل.", privacy: "يمكن لمعلمك الاطلاع على اسمك وتقدمك وآخر وقت نشاط لك.",
       guestTitle: "لا حاجة إلى حساب", guestText: "استخدم كل المحتوى كزائر. يبقى تقدمك في هذا المتصفح فقط.", asGuest: "المتابعة كزائر",
       joinTitle: "احفظ تقدمك", joinText: "أنشئ حسابًا مجانيًا لتحتفظ بالدروس والاختبارات والأذكار على جميع أجهزتك.", joinBtn: "الدخول أو إنشاء حساب",
+      forgot: "نسيت كلمة المرور؟", backToSignIn: "العودة إلى تسجيل الدخول", resetTitle: "إعادة تعيين كلمة المرور", resetText: "أدخل بريد حسابك وسنرسل إليك رابطًا لتعيين كلمة مرور جديدة.", sendReset: "إرسال رابط إعادة التعيين", resendIn: (s) => `إعادة الإرسال بعد ${s} ث`,
+      resetSent: "إن كان لهذا البريد حساب فسيصلك رابط إعادة التعيين قريبًا. تحقق أيضًا من مجلد الرسائل غير المرغوب فيها.", errWait: "طُلب رابط قبل قليل. انتظر انتهاء العد ثم حاول مرة أخرى.",
+      newPwTitle: "تعيين كلمة مرور جديدة", newPw: "كلمة المرور الجديدة", confirmPw: "تأكيد كلمة المرور الجديدة", savePw: "حفظ كلمة المرور الجديدة", cancelReset: "إلغاء وتسجيل الخروج", checkingLink: "جارٍ التحقق من الرابط…",
+      pwSaved: "تم حفظ كلمة المرور الجديدة، وأنت مسجّل الدخول الآن.", errMatch: "كلمتا المرور غير متطابقتين.", errSame: "اختر كلمة مرور مختلفة عن القديمة.",
       signedInAs: "تم الدخول باسم", student: "طالب", profile: "الملف الشخصي", displayName: "الاسم الظاهر", saveName: "حفظ الاسم", nameSaved: "تم حفظ الاسم.", signedOut: "تم تسجيل خروجك.",
       mergeTitle: "يوجد تقدم محفوظ كزائر", mergeText: (n) => `في هذا المتصفح تقدم محفوظ كزائر، وعدد الدروس المكتملة فيه: ${n}. إن كان لك فأضفه إلى حسابك.`, mergeBtn: "دمج تقدم الزائر في حسابي", merged: "أُضيف تقدم الزائر إلى حسابك.", notNow: "ليس الآن",
       syncBusy: "جارٍ الحفظ في حسابك…", syncOk: "تم الحفظ في حسابك.", syncFail: "تم الحفظ على هذا الجهاز، وسنحفظه في حسابك عند عودة الاتصال.",
       accountsDown: "تعذّر الوصول إلى الحسابات الآن. يمكنك المتابعة كزائر.", profileFail: "تعذّر تحميل ملفك الشخصي. أعد تحميل الصفحة للمحاولة مرة أخرى.",
       checkEmail: "بقيت خطوة واحدة. افتح الرابط الذي أرسلناه إلى بريدك ثم سجّل الدخول. وإن كان لديك حساب من قبل فسجّل الدخول بكلمة مروره.", errLogin: "البريد الإلكتروني أو كلمة المرور غير صحيحة.", errConfirm: "افتح رابط التأكيد في بريدك أولًا ثم سجّل الدخول.",
       errExists: "لهذا البريد حساب من قبل. سجّل الدخول بدلًا من ذلك.", errWeak: "اختر كلمة مرور أقوى من 8 أحرف على الأقل.", errEmail: "تحقق من البريد الإلكتروني وحاول مرة أخرى.", errClosed: "إنشاء الحسابات متوقف حاليًا.",
-      errRate: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.", errMail: "تعذّر إرسال رسالة التأكيد. أخبر معلمك من فضلك.", errName: "أدخل اسمك.", errLink: "انتهت صلاحية رابط البريد أو سبق استخدامه. سجّل الدخول أو أنشئ الحساب من جديد.", errOther: "حدث خطأ. تحقق من اتصالك وحاول مرة أخرى.",
+      errRate: "محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.", errMail: "تعذّر إرسال رسالة البريد. أخبر معلمك من فضلك.", errName: "أدخل اسمك.", errLink: "انتهت صلاحية رابط البريد أو سبق استخدامه. سجّل الدخول أو اطلب رابطًا جديدًا.", errOther: "حدث خطأ. تحقق من اتصالك وحاول مرة أخرى.",
       instructor: "لوحة المعلم", instructorText: "اطّلع على تقدم جميع الطلاب.", openRoster: "فتح اللوحة", onlyInstructors: "هذه الصفحة للمعلمين فقط.", checking: "جارٍ التحقق من حسابك…",
       search: "البحث بالاسم", exportCsv: "تصدير ملف CSV", reload: "تحديث القائمة", students: (n) => (n === 0 ? "لا يوجد طلاب" : arCount(n, "طالب واحد", "طالبان", "طلاب", "طالبًا")), rosterBusy: "جارٍ تحميل الطلاب…", rosterFail: "تعذّر تحميل قائمة الطلاب. حاول مرة أخرى.", noMatch: "لا يوجد طالب يطابق البحث.", noStudents: "لم يسجّل أي طالب بعد.",
       colName: "الاسم", colLessons: "الدروس المكتملة", colQuizzes: "الاختبارات", colScore: "نسبة الاختبارات %", colAzkar: "مجموع الأذكار", colSeen: "آخر نشاط", quizSum: (n, p) => `العدد: ${n}، النتيجة: ${p}%`, none: "لا يوجد بعد", never: "ليس بعد", justNow: "الآن", noName: "بلا اسم",
@@ -689,6 +698,16 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
   let sb = null, user = null, profile = null; // profile holds the role, and is only ever filled from the database
   let authReady = false, accountsDown = false, syncNote = "", syncTimer = 0, syncing = null, syncAgain = false;
   let authMode = "in", authEmail = "", authName = "", notice = null; // notice: { key, bad }
+  // Password reset. The email link opens this page with type=recovery in the address; the flag survives a reload of the tab.
+  const RECOVERY_KEY = "ina_recovery", linkInfo = new URLSearchParams(location.hash.replace(/^#\/?/, "") + "&" + location.search.slice(1));
+  const fromResetLink = linkInfo.get("type") === "recovery" && !linkInfo.has("error");
+  let recovering = fromResetLink, resendAt = 0;
+  try { recovering = recovering || sessionStorage.getItem(RECOVERY_KEY) === "1"; } catch (e) {}
+  function setRecovering(on) {
+    recovering = on;
+    try { if (on) sessionStorage.setItem(RECOVERY_KEY, "1"); else sessionStorage.removeItem(RECOVERY_KEY); } catch (e) {}
+  }
+  const pageUrl = () => (/^http/.test(location.protocol) ? window.location.origin + window.location.pathname : undefined);
   let roster = null, rosterNote = "", rosterFind = "";
 
   const hasProgress = (p) => Object.values(p.done).some(Boolean) || Object.keys(p.scores).length > 0 || p.azkarTotal > 0;
@@ -770,19 +789,27 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
   function becomeGuest() {
     const id = state.account && state.account.id;
     if (id && sameProgress(toProgress(state), base)) try { localStorage.removeItem(userKey(id)); } catch (e) {} // keep only unsaved work
-    clearTimeout(syncTimer);
+    clearTimeout(syncTimer); setRecovering(false);
     user = profile = roster = run = null; rosterNote = rosterFind = ""; setSyncNote("");
     delete state.account; loadProgress(); store();
   }
   function onAuth(event, session) {
     const u = session && session.user;
     authReady = true;
+    if (event === "PASSWORD_RECOVERY") {
+      setRecovering(true);
+      if (page !== "account") { history.replaceState(null, "", "#account"); render(); }
+    } else if (event === "USER_UPDATED" && recovering && !savingPassword) setRecovering(false); // finished in another tab
+    if (!u && recovering) { // the link was expired, used already or cut short
+      setRecovering(false);
+      if (fromResetLink) { notice = { key: "errLink", bad: true }; authMode = "forgot"; history.replaceState(null, "", "#account"); render(); }
+    }
     if (!u) {
       let token = null;
       try { token = localStorage.getItem(AUTH_KEY); } catch (e) {}
       if (event !== "SIGNED_OUT" && token && state.account) setSyncNote("syncFail"); // offline: keep the account's saved copy on screen
       else if (user || state.account) becomeGuest();
-    } else if (user && user.id === u.id) return;
+    } else if (user && user.id === u.id) { if (/^(PASSWORD_RECOVERY|USER_UPDATED)$/.test(event) && page === "account" && !savingPassword) render(); return; }
     else {
       if (user || (state.account && state.account.id !== u.id)) becomeGuest();
       user = { id: u.id, email: u.email || "", name: String((u.user_metadata || {}).full_name || "").slice(0, 80) };
@@ -810,13 +837,48 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
   const AUTH_ERRORS = {
     invalid_credentials: "errLogin", email_not_confirmed: "errConfirm", user_already_exists: "errExists", email_exists: "errExists",
     weak_password: "errWeak", email_address_invalid: "errEmail", validation_failed: "errEmail", signup_disabled: "errClosed",
-    email_address_not_authorized: "errMail", over_email_send_rate_limit: "errRate", over_request_rate_limit: "errRate"
+    email_address_not_authorized: "errMail", same_password: "errSame", session_not_found: "errLink", session_expired: "errLink", over_email_send_rate_limit: "errRate", over_request_rate_limit: "errRate"
   };
   function say(key, bad) {
     notice = key ? { key, bad: !!bad } : null;
     const el = $("#notice"); if (el) { el.textContent = key ? ui(key) : ""; el.className = "small " + (bad ? "no" : "ok"); }
   }
+  let savingPassword = false;
+  // The server allows one reset email a minute, so the button counts down instead of failing.
+  function paintResend() {
+    const b = $("#send-reset"); if (!b) return;
+    const s = Math.ceil((resendAt - Date.now()) / 1000);
+    b.disabled = accountsDown || s > 0; b.textContent = s > 0 ? ui("resendIn", s) : ui("sendReset");
+  }
+  async function sendReset(form) {
+    authEmail = String(new FormData(form).get("email") || "").trim();
+    if (!sb) return say("accountsDown", true);
+    if (resendAt > Date.now()) return;
+    say(""); $("#send-reset").disabled = true;
+    const { error } = await sb.auth.resetPasswordForEmail(authEmail, { redirectTo: pageUrl() }).catch((e) => ({ error: e }));
+    if (!error) { resendAt = Date.now() + 60000; say("resetSent"); }
+    else {
+      const wait = /after (\d+) second/.exec(error.message || "");
+      if (wait) resendAt = Date.now() + wait[1] * 1000;
+      say(wait ? "errWait" : AUTH_ERRORS[error.code] || (error.status === 429 ? "errRate" : "errOther"), true);
+    }
+    paintResend();
+  }
+  async function saveNewPassword(form) {
+    const f = new FormData(form), password = String(f.get("password")), btn = $("button[type=submit]", form);
+    if (!sb) return say("accountsDown", true);
+    if (password.length < 8) return say("pwHint", true);
+    if (password !== String(f.get("again"))) { say("errMatch", true); form.elements.again.focus(); return; }
+    btn.disabled = true; say(""); savingPassword = true;
+    const { error } = await sb.auth.updateUser({ password }).catch((e) => ({ error: e }));
+    savingPassword = false;
+    if (!error) { setRecovering(false); notice = { key: "pwSaved" }; history.replaceState(null, "", "#account"); render(); app.focus({ preventScroll: true }); scrollTo(0, 0); return; }
+    btn.disabled = false;
+    say(error.name === "AuthSessionMissingError" ? "errLink" : AUTH_ERRORS[error.code] || "errOther", true);
+  }
   async function submitAccount(form) {
+    if (form.dataset.auth === "forgot") return sendReset(form);
+    if (form.dataset.auth === "new") return saveNewPassword(form);
     const kind = form.dataset.auth, f = new FormData(form), text = (k) => String(f.get(k) || "").trim(), btn = $("button[type=submit]", form);
     if (!sb) return say("accountsDown", true);
     const name = text("name").slice(0, 80);
@@ -831,7 +893,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
         authEmail = text("email"); authName = name;
         const email = authEmail, password = String(f.get("password"));
         const r = kind === "in" ? await sb.auth.signInWithPassword({ email, password })
-          : await sb.auth.signUp({ email, password, options: { data: { full_name: name }, ...(/^http/.test(location.protocol) ? { emailRedirectTo: location.origin + location.pathname } : {}) } });
+          : await sb.auth.signUp({ email, password, options: { data: { full_name: name }, emailRedirectTo: pageUrl() } });
         if (r.error) throw r.error;
         if (!r.data.session) { authMode = "in"; notice = { key: "checkEmail" }; render(); } // email confirmation is on
       }
@@ -916,7 +978,19 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
       <div class="row"><a class="btn" href="#account">${ui("joinBtn")}</a><button class="btn alt" type="button" data-act="guest">${ui("asGuest")}</button></div></section>`);
   const field = (name, label, type, extra) => `<label>${ui(label)}<input name="${name}" type="${type}" required ${extra}></label>`;
 
+  const forgotView = () => `<div class="narrow"><button class="back link" type="button" data-mode="in">${icon("back")} ${ui("backToSignIn")}</button>
+      <div class="head"><h1>${ui("resetTitle")}</h1><p class="soft">${ui("resetText")}</p></div>
+      <form class="card fields" data-auth="forgot">${field("email", "email", "email", `dir="ltr" autocomplete="email" value="${esc(authEmail)}"`)}
+        ${accountsDown ? `<p class="small no">${ui("accountsDown")}</p>` : noticeLine()}<button class="btn num" type="submit" id="send-reset">${ui("sendReset")}</button></form></div>`;
+  const newPasswordView = () => `<div class="narrow"><div class="head"><h1>${ui("newPwTitle")}</h1>${user ? `<p class="soft"><bdi dir="ltr">${esc(user.email)}</bdi></p>` : `<p class="soft" role="status">${ui(accountsDown ? "accountsDown" : "checkingLink")}</p>`}</div>
+      ${user ? `<form class="card fields" data-auth="new"><input type="email" autocomplete="username" value="${esc(user.email)}" hidden>
+        ${field("password", "newPw", "password", `dir="ltr" minlength="8" autocomplete="new-password" aria-describedby="pw-hint"`)}<p class="soft small" id="pw-hint">${ui("pwHint")}</p>
+        ${field("again", "confirmPw", "password", `dir="ltr" minlength="8" autocomplete="new-password"`)}${noticeLine()}<button class="btn" type="submit">${ui("savePw")}</button></form>
+      <p><button class="btn alt" type="button" data-act="out">${ui("cancelReset")}</button></p>` : ""}</div>`;
+
   function account() {
+    if (recovering) return newPasswordView();
+    if (!state.account && authMode === "forgot") return forgotView();
     if (!state.account) {
       const up = authMode === "up", tab = (m, key) => `<button type="button" data-mode="${m}" aria-pressed="${authMode === m}">${ui(key)}</button>`;
       return `<div class="narrow"><div class="head"><h1>${ui("account")}</h1><p class="soft">${ui("accountText")}</p></div>
@@ -927,16 +1001,17 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
           ${field("password", "password", "password", up ? `dir="ltr" minlength="8" autocomplete="new-password" aria-describedby="pw-hint"` : `dir="ltr" autocomplete="current-password"`)}
           ${up ? `<p class="soft small" id="pw-hint">${ui("pwHint")}</p>` : ""}${accountsDown ? `<p class="small no">${ui("accountsDown")}</p>` : noticeLine()}
           <button class="btn" type="submit"${accountsDown ? " disabled" : ""}>${ui(up ? "signUp" : "signIn")}</button>
+          ${up ? "" : `<button class="link" type="button" data-mode="forgot">${ui("forgot")}</button>`}
           ${up ? `<p class="soft small">${ui("privacy")}</p>` : ""}</form>
         <section class="card" data-tone="azkar"><h2>${ui("guestTitle")}</h2><p class="soft">${ui("guestText")}</p><button class="btn alt" type="button" data-act="guest">${ui("asGuest")}</button></section></div>`;
     }
     const n = L.filter((l) => state.done[l.id]).length, taken = Q.filter((q) => state.scores[q.lessonId] != null).length, stat = (key, v) => `<div><dt class="soft small">${ui(key)}</dt><dd class="num">${v}</dd></div>`;
     return `<div class="narrow"><div class="head"><p class="soft">${ui("signedInAs")}</p><h1 id="who">${esc(shownName() || ui("student"))}</h1>${user ? `<p class="soft small"><bdi dir="ltr">${esc(user.email)}</bdi></p>` : ""}</div>
-      ${mergeCard()}
+      ${notice && notice.key === "pwSaved" ? `<p class="ok" role="status">${ui("pwSaved")}</p>` : ""}${mergeCard()}
       <section class="card" data-tone="lessons"><h2>${ui("progress")}</h2><dl class="stats">${stat("lessons", ui("ofN", n, L.length))}${stat("quizzes", ui("ofN", taken, Q.length))}${stat("colAzkar", state.azkarTotal)}</dl>
         <p class="soft small" id="sync-note" role="status">${syncNote ? ui(syncNote) : ""}</p></section>
       ${isInstructor() ? `<section class="card" data-tone="prayer"><h2>${ui("instructor")}</h2><p class="soft">${ui("instructorText")}</p><a class="btn" href="#instructor">${ui("openRoster")}</a></section>` : ""}
-      <form class="card fields" data-auth="name"><h2>${ui("profile")}</h2>${field("name", "displayName", "text", `maxlength="80" autocomplete="name" value="${esc(shownName())}"`)}${noticeLine()}
+      <form class="card fields" data-auth="name"><h2>${ui("profile")}</h2>${field("name", "displayName", "text", `maxlength="80" autocomplete="name" value="${esc(shownName())}"`)}${notice && notice.key === "pwSaved" ? `<p id="notice" role="status"></p>` : noticeLine()}
         <button class="btn" type="submit"${user ? "" : " disabled"}>${ui("saveName")}</button></form>
       <p><button class="btn alt" type="button" data-act="out">${ui("signOut")}</button></p></div>`;
   }
@@ -984,8 +1059,10 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
     page = a || "home";
     if (/^(access_token|error|error_code)=/.test(page)) { // arriving from a Supabase email link
       if (page.startsWith("error")) notice = { key: "errLink", bad: true };
+      if (page.startsWith("error") || authReady) { history.replaceState(null, "", "#account"); here = "#account"; } // remove the link's details from the address
       page = "account";
     }
+    if (recovering && !a) page = "account"; // the library empties the address once it has read the link
     document.documentElement.dataset.tone = NAV.includes(page) ? page : page === "instructor" ? "prayer" : "home";
     const find = (item, view) => (item ? view(item) : missing());
     if (page === "lessons" && !b) {
@@ -999,6 +1076,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
       : page === "azkar" ? find(b ? Z.find((g) => g.id === b) : Z[0], azkar)
       : page === "prayer" ? prayer() : page === "account" ? account() : page === "instructor" ? instructor() : missing();
     $$(".topnav a, .tabbar a").forEach((x) => x.getAttribute("href") === "#" + page ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+    paintResend();
     document.title = page === "home" ? ui("brand") : $("h1", app).textContent + " | " + ui("brand");
   }
 
@@ -1047,7 +1125,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
     else if (d.undo) setCount(d.undo, -1);
     else if (d.reset) { Z.find((g) => g.id === d.reset).items.forEach((z) => delete state.counts[z.id]); save(); render(); scrollTo(0, 0); }
     else if (d.act) accountAction(d.act, b);
-    else if (d.mode) { const f = $("form[data-auth]"); authEmail = f.elements.email.value; if (f.elements.name && f.elements.name.value) authName = f.elements.name.value; authMode = d.mode; notice = null; render(); $("[data-mode][aria-pressed=true]").focus(); }
+    else if (d.mode) { const f = $("form[data-auth]"); authEmail = f.elements.email.value; if (f.elements.name && f.elements.name.value) authName = f.elements.name.value; authMode = d.mode; notice = null; render(); ($("[data-mode][aria-pressed=true]") || $("[name=email]")).focus(); }
     else if ("retry" in d) { run = null; render(); scrollTo(0, 0); }
     else if ("locate" in d) locate(b);
     else if ("compass" in d) startCompass();
@@ -1144,6 +1222,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_lIZwGRYUDomdHSa5VchqoA_bqEEiuNZ";
   function tick() {
     if (newDay() && page === "azkar") render();
     if (next && Date.now() >= next.at) refreshPrayer();
+    paintResend();
     const el = $("[data-countdown]");
     if (el && next) el.textContent = left(next.at - Date.now());
   }
